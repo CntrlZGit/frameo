@@ -1,0 +1,23 @@
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "frameo"
+version = "0.1.0"
+description = "Intelligent movie discovery platform powered by data and AI."
+readme = "README.md"
+requires-python = ">=3.14"
+
+authors = [
+    { name = "Gabriel Omar Marmolejo Restrepo" }
+]
+
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
