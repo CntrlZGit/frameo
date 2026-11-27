@@ -225,3 +225,12 @@ __marimo__/
 # Raw and processed datasets
 /data/raw/
 /data/processed/
+
+# ============================================================
+# FRAMEO — Environment and Credentials
+# Developed by CntrlZ
+# ============================================================
+
+.env
+.env.*
+!.env.example
