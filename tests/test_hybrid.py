@@ -113,15 +113,15 @@ def test_normalize_default_weights():
     """Verify the default weight distribution."""
 
     weights = normalize_weights(
-        0.4,
-        0.4,
-        0.2
+        0.2,
+        0.2,
+        0.6
     )
 
     assert weights == pytest.approx({
-        "collaborative": 0.4,
-        "content": 0.4,
-        "popularity": 0.2,
+        "collaborative": 0.2,
+        "content": 0.2,
+        "popularity": 0.6,
     })
 
 
@@ -564,7 +564,7 @@ def test_model_statistics_protect_configuration(model):
 
     stats["weights"]["content"] = 999
 
-    assert model.weights["content"] == 0.4
+    assert model.weights["content"] == DEFAULT_CONTENT_WEIGHT
 
 
 # ============================================================
@@ -1010,15 +1010,15 @@ def test_collaborative_scores_respect_minimum_support(
     [
         (
             (True, True, True),
-            (0.4, 0.4, 0.2),
+            (0.2, 0.2, 0.6),
         ),
         (
             (False, True, True),
-            (0.0, 2 / 3, 1 / 3),
+            (0.0, 0.25, 0.75),
         ),
         (
             (True, False, True),
-            (2 / 3, 0.0, 1 / 3),
+            (0.25, 0.0, 0.75),
         ),
         (
             (True, True, False),
@@ -1114,7 +1114,7 @@ def test_hybrid_score_matches_weighted_formula(model):
     )
 
     assert score == pytest.approx(
-        0.4 * 0.8 + 0.4 * 0.6 + 0.2 * 0.9
+        0.2 * 0.8 + 0.2 * 0.6 + 0.6 * 0.9
     )
 
 
@@ -1129,7 +1129,7 @@ def test_hybrid_score_handles_missing_evidence(model):
     )
 
     assert score == pytest.approx(
-        0.4 * 0.6 + 0.2 * 0.9
+        0.2 * 0.6 + 0.6 * 0.9
     )
 
 
@@ -1212,12 +1212,12 @@ def test_recommendation_reason_uses_weighted_contributions(model):
     reason = model._get_recommendation_reason(
         collaborative_score=0.8,
         content_score=0.1,
-        popularity_score=1.0,
+        popularity_score=0.4,
         active_weights=model.weights,
     )
 
     assert reason.startswith(
-        "Recommended by users with similar"
+        "Well-rated by the MovieLens community"
     )
 
 
@@ -1567,8 +1567,8 @@ def test_single_rating_uses_content_and_popularity(model):
 
         assert movie["active_weights"] == pytest.approx({
             "collaborative": 0.0,
-            "content": 2 / 3,
-            "popularity": 1 / 3,
+            "content": 0.25,
+            "popularity": 0.75,
         })
 
 
@@ -2132,7 +2132,7 @@ def test_hybrid_preserves_weight_configuration(model):
 
     movie["active_weights"]["content"] = 999
 
-    assert model.weights["content"] == 0.4
+    assert model.weights["content"] == DEFAULT_CONTENT_WEIGHT
 
 
 def test_hybrid_preserves_database(model):

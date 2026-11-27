@@ -34,9 +34,9 @@ DEFAULT_LIMIT = 20
 DEFAULT_MIN_VOTES = 10
 DEFAULT_MIN_SUPPORT = 2
 
-DEFAULT_COLLABORATIVE_WEIGHT = 0.40
-DEFAULT_CONTENT_WEIGHT = 0.40
-DEFAULT_POPULARITY_WEIGHT = 0.20
+DEFAULT_COLLABORATIVE_WEIGHT = 0.20
+DEFAULT_CONTENT_WEIGHT = 0.20
+DEFAULT_POPULARITY_WEIGHT = 0.60
 
 DEFAULT_POSITIVE_THRESHOLD = 4.0
 DEFAULT_NEGATIVE_THRESHOLD = 2.5
@@ -433,7 +433,9 @@ class HybridRecommender:
         matrix = self.content_model.feature_matrix
 
         positive_scores = np.clip(
-            matrix @ positive_vector,
+            np.einsum(
+                "ij,j->i", matrix, positive_vector, dtype=np.float64
+            ),
             0.0,
             1.0
         )
@@ -448,7 +450,9 @@ class HybridRecommender:
         if negative_vector is not None:
 
             negative_scores = np.clip(
-                matrix @ negative_vector,
+                np.einsum(
+                    "ij,j->i", matrix, negative_vector, dtype=np.float64
+                ),
                 0.0,
                 1.0
             )
@@ -470,7 +474,7 @@ class HybridRecommender:
 
         # Movies without features have no content evidence.
         has_features = np.any(
-            matrix != 0,
+            matrix,
             axis=1
         )
 
@@ -523,13 +527,13 @@ class HybridRecommender:
 
         scores = {}
 
-        for index, prediction in enumerate(predictions):
+        valid_indices = np.flatnonzero(
+            np.isfinite(predictions) & (support_counts >= min_support)
+        )
 
-            if not np.isfinite(prediction):
-                continue
+        for index in valid_indices:
 
-            if support_counts[index] < min_support:
-                continue
+            prediction = predictions[index]
 
             movie_id = (
                 self.collaborative_model.movie_ids[index]
@@ -636,9 +640,14 @@ class HybridRecommender:
             for name, value in scores.items()
         )
 
-        return float(
-            np.clip(score, 0.0, 1.0)
-        )
+        # Scalar clipping avoids allocating NumPy temporaries.
+        if score < 0.0:
+            return 0.0
+
+        if score > 1.0:
+            return 1.0
+
+        return float(score)
 
     # ========================================================
     # 12. RECOMMENDATION EXPLANATIONS
@@ -844,7 +853,7 @@ class HybridRecommender:
         if recommendation_type == "unavailable":
             return []
 
-        recommendations = []
+        ranked_candidates = []
 
         for movie_id, movie in eligible_movies.items():
 
@@ -875,6 +884,38 @@ class HybridRecommender:
 
             if hybrid_score <= 0:
                 continue
+
+            ranked_candidates.append((
+                movie_id,
+                hybrid_score,
+                collaborative_data,
+                collaborative_score,
+                content_score,
+                popularity_score,
+            ))
+
+        # Rank raw scores before constructing response dictionaries.
+        ranked_candidates.sort(
+            key=lambda candidate: (
+                -candidate[1],
+                -eligible_movies[candidate[0]]["rating_count"],
+                -(eligible_movies[candidate[0]]["average_rating"] or 0.0),
+                candidate[0],
+            )
+        )
+
+        results = []
+
+        for (
+            movie_id,
+            hybrid_score,
+            collaborative_data,
+            collaborative_score,
+            content_score,
+            popularity_score,
+        ) in ranked_candidates[offset:offset + limit]:
+
+            movie = eligible_movies[movie_id]
 
             recommendation = {
                 **movie,
@@ -932,23 +973,7 @@ class HybridRecommender:
                 )
             )
 
-            recommendations.append(
-                recommendation
-            )
-
-        # Rank by hybrid score with deterministic tie-breaking.
-        recommendations.sort(
-            key=lambda movie: (
-                -movie["hybrid_score"],
-                -movie["rating_count"],
-                -(movie["average_rating"] or 0.0),
-                movie["movie_id"],
-            )
-        )
-
-        results = recommendations[
-            offset:offset + limit
-        ]
+            results.append(recommendation)
 
         # Round scores only after ranking and pagination.
         score_fields = [
