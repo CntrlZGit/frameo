@@ -24,6 +24,7 @@ from frameo.api.routers.movies import router as movies_router
 from frameo.api.routers.recommendations import router as recommendations_router
 from frameo.api.routers.tmdb import router as tmdb_router
 from frameo.api.routers.gemini import router as gemini_router
+from frameo.api.routers.users import router as users_router
 
 
 # ============================================================
@@ -121,12 +122,19 @@ def create_app(
             allow_methods=[
                 "GET",
                 "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
                 "OPTIONS",
             ],
             allow_headers=[
                 "Accept",
                 "Authorization",
                 "Content-Type",
+            ],
+            expose_headers=[
+                "Retry-After",
+                "WWW-Authenticate",
             ],
             max_age=600,
         )
@@ -184,6 +192,11 @@ def create_app(
 
     application.include_router(
         gemini_router,
+        prefix=config.api_prefix,
+    )
+
+    application.include_router(
+        users_router,
         prefix=config.api_prefix,
     )
 

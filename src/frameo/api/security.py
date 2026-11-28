@@ -7,7 +7,6 @@
 """Request protection and resource limits for the Frameo API."""
 
 import asyncio
-
 import logging
 import secrets
 
@@ -43,6 +42,11 @@ SENSITIVE_GROUPS = frozenset({
     "gemini",
 })
 
+USER_GROUPS = frozenset({
+    "user_auth",
+    "users",
+})
+
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -65,7 +69,6 @@ class RateLimitPolicy:
     window_seconds: int
 
     def __post_init__(self):
-
         if (
             type(self.max_requests) is not int
             or self.max_requests <= 0
@@ -96,6 +99,12 @@ DEFAULT_RATE_LIMITS = {
     "gemini": RateLimitPolicy(
         3, SECONDS_PER_MINUTE
     ),
+    "user_auth": RateLimitPolicy(
+        10, SECONDS_PER_MINUTE
+    ),
+    "users": RateLimitPolicy(
+        60, SECONDS_PER_MINUTE
+    ),
 }
 
 DEFAULT_GLOBAL_LIMITS = {
@@ -105,12 +114,17 @@ DEFAULT_GLOBAL_LIMITS = {
     "gemini": RateLimitPolicy(
         20, SECONDS_PER_DAY
     ),
+    "user_auth": RateLimitPolicy(
+        30, SECONDS_PER_MINUTE
+    ),
 }
 
 DEFAULT_CONCURRENCY_LIMITS = {
     "recommendations": 2,
     "tmdb": 2,
     "gemini": 1,
+    "user_auth": 1,
+    "users": 4,
 }
 
 
@@ -142,7 +156,6 @@ class SecurityManager:
         max_tracked_clients: int = DEFAULT_MAX_TRACKED_CLIENTS,
         clock=monotonic,
     ):
-
         if (
             type(max_tracked_clients) is not int
             or max_tracked_clients <= 0
@@ -268,7 +281,6 @@ class SecurityManager:
         """Atomically check and reserve request capacity."""
 
         with self._lock:
-
             now = self._clock()
 
             rate_policy = self.rate_limits.get(group)
@@ -394,7 +406,6 @@ class SecurityManager:
         """Release concurrent request capacity."""
 
         with self._lock:
-
             active = self._active_requests.get(
                 group,
                 0,
@@ -410,7 +421,6 @@ class SecurityManager:
         """Return aggregate security statistics."""
 
         with self._lock:
-
             now = self._clock()
 
             self._cleanup_clients(now)
@@ -447,12 +457,29 @@ class SecurityManager:
 # 05. REQUEST CLASSIFICATION
 # ============================================================
 
+def is_user_request(
+    path: str,
+    api_prefix: str,
+) -> bool:
+    """Identify user account and personalization routes."""
+
+    user_prefix = f"{api_prefix}/users"
+
+    return (
+        path == user_prefix
+        or path.startswith(f"{user_prefix}/")
+    )
+
+
 def classify_request(
     path: str,
     method: str,
     api_prefix: str,
 ) -> str | None:
     """Classify requests by resource consumption."""
+
+    method = method.upper()
+    path = path.rstrip("/")
 
     if method == "OPTIONS":
         return None
@@ -463,6 +490,35 @@ def classify_request(
         f"{api_prefix}/health/ready",
     }:
         return None
+
+    if is_user_request(path, api_prefix):
+
+        if (method, path) in {
+            (
+                "POST",
+                f"{api_prefix}/users/register",
+            ),
+            (
+                "POST",
+                f"{api_prefix}/users/login",
+            ),
+            (
+                "PUT",
+                f"{api_prefix}/users/me/password",
+            ),
+            (
+                "DELETE",
+                f"{api_prefix}/users/me",
+            ),
+        }:
+            return "user_auth"
+
+        if path == (
+            f"{api_prefix}/users/me/recommendations"
+        ):
+            return "recommendations"
+
+        return "users"
 
     if path.startswith(
         f"{api_prefix}/recommendations/"
@@ -533,7 +589,6 @@ class SecurityMiddleware:
         access_token: str | None = None,
         max_body_bytes: int = DEFAULT_MAX_BODY_BYTES,
     ):
-
         if (
             type(max_body_bytes) is not int
             or max_body_bytes <= 0
@@ -570,6 +625,17 @@ class SecurityMiddleware:
             api_prefix=self.config.api_prefix,
         )
 
+        user_request = is_user_request(
+            path=path,
+            api_prefix=self.config.api_prefix,
+        )
+
+        private_response = (
+            user_request
+            or group in SENSITIVE_GROUPS
+            or group in USER_GROUPS
+        )
+
         async def secure_send(message):
 
             if message["type"] == "http.response.start":
@@ -581,7 +647,7 @@ class SecurityMiddleware:
                 for name, value in SECURITY_HEADERS.items():
                     response_headers[name] = value
 
-                if group in SENSITIVE_GROUPS:
+                if private_response:
                     response_headers["Cache-Control"] = (
                         "no-store"
                     )
@@ -641,6 +707,10 @@ class SecurityMiddleware:
         # ----------------------------------------------------
         # 07.02. EXTERNAL INTEGRATION ACCESS
         # ----------------------------------------------------
+
+        # Integration access tokens are independent of user
+        # session tokens. User sessions are validated by the
+        # user service and the corresponding REST endpoints.
 
         if group in SENSITIVE_GROUPS:
 

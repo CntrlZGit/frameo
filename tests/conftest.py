@@ -16,6 +16,10 @@ from frameo.api.app import create_app
 from frameo.api.config import APIConfig
 from frameo.storage.database import initialize_database
 
+from frameo.users.repository import UserRepository
+from frameo.users.service import UserService
+from frameo.users.personalization import PersonalizationService
+
 
 # ============================================================
 # 01. TEST CATALOG DATABASE
@@ -200,16 +204,32 @@ def api_database_path(tmp_path):
 
 
 # ============================================================
-# 02. TEST APPLICATION CONFIGURATION
+# 02. TEST USER DATABASE
 # ============================================================
 
 @pytest.fixture
-def api_config(api_database_path, tmp_path):
+def users_database_path(tmp_path):
+    """Provide an isolated path for persistent user data."""
+
+    return tmp_path / "frameo_users_test.db"
+
+
+# ============================================================
+# 03. TEST APPLICATION CONFIGURATION
+# ============================================================
+
+@pytest.fixture
+def api_config(
+    api_database_path,
+    users_database_path,
+    tmp_path,
+):
     """Provide isolated API configuration without external services."""
 
     return APIConfig(
         environment="testing",
         database_path=api_database_path,
+        users_database_path=users_database_path,
         tmdb_cache_path=tmp_path / "tmdb_cache_test.db",
         gemini_cache_path=tmp_path / "gemini_cache_test.db",
         debug=False,
@@ -223,7 +243,7 @@ def api_config(api_database_path, tmp_path):
 
 
 # ============================================================
-# 03. TEST APPLICATION
+# 04. TEST APPLICATION
 # ============================================================
 
 @pytest.fixture
@@ -239,7 +259,7 @@ def api_app(api_config, monkeypatch):
 
 
 # ============================================================
-# 04. HTTP TEST CLIENT
+# 05. HTTP TEST CLIENT
 # ============================================================
 
 @pytest.fixture
@@ -251,7 +271,7 @@ def api_client(api_app):
 
 
 # ============================================================
-# 05. API PREFIX
+# 06. API PREFIX
 # ============================================================
 
 @pytest.fixture
@@ -262,7 +282,7 @@ def api_prefix(api_config):
 
 
 # ============================================================
-# 06. PERSONAL RATING PROFILE
+# 07. PERSONAL RATING PROFILE
 # ============================================================
 
 @pytest.fixture
@@ -280,4 +300,141 @@ def api_rating_profile():
         "limit": 3,
         "min_votes": 0,
         "min_support": 2,
+    }
+
+
+# ============================================================
+# 08. USER REPOSITORY
+# ============================================================
+
+@pytest.fixture
+def user_repository(users_database_path):
+    """Provide an isolated user repository."""
+
+    return UserRepository(
+        database_path=users_database_path,
+    )
+
+
+# ============================================================
+# 09. USER SERVICE
+# ============================================================
+
+@pytest.fixture
+def user_service(
+    api_database_path,
+    users_database_path,
+    user_repository,
+):
+    """Provide an isolated user management service."""
+
+    return UserService(
+        database_path=users_database_path,
+        catalog_database_path=api_database_path,
+        repository=user_repository,
+    )
+
+
+# ============================================================
+# 10. PERSONALIZATION SERVICE
+# ============================================================
+
+@pytest.fixture
+def personalization_service(user_service):
+    """Provide an isolated personalization service."""
+
+    return PersonalizationService(
+        user_service=user_service,
+    )
+
+
+# ============================================================
+# 11. TEST USER CREDENTIALS
+# ============================================================
+
+@pytest.fixture
+def user_credentials():
+    """Provide valid synthetic account credentials."""
+
+    return {
+        "username": "test_user",
+        "password": "Frameo-Test-Password-2026!",
+        "display_name": "Test User",
+    }
+
+
+@pytest.fixture
+def second_user_credentials():
+    """Provide credentials for a separate synthetic account."""
+
+    return {
+        "username": "second_user",
+        "password": "Frameo-Second-Password-2026!",
+        "display_name": "Second User",
+    }
+
+
+# ============================================================
+# 12. AUTHENTICATED DOMAIN USER
+# ============================================================
+
+@pytest.fixture
+def authenticated_user(
+    user_service,
+    user_credentials,
+):
+    """Register and authenticate a domain-level test user."""
+
+    user_service.register(**user_credentials)
+
+    return user_service.login(
+        username=user_credentials["username"],
+        password=user_credentials["password"],
+    )
+
+
+# ============================================================
+# 13. AUTHENTICATED API USER
+# ============================================================
+
+@pytest.fixture
+def api_authenticated_user(
+    api_client,
+    api_prefix,
+    user_credentials,
+):
+    """Register and authenticate a user through the REST API."""
+
+    registration = api_client.post(
+        f"{api_prefix}/users/register",
+        json=user_credentials,
+    )
+
+    assert registration.status_code == 201
+
+    login = api_client.post(
+        f"{api_prefix}/users/login",
+        json={
+            "username": user_credentials["username"],
+            "password": user_credentials["password"],
+        },
+    )
+
+    assert login.status_code == 200
+
+    return login.json()
+
+
+# ============================================================
+# 14. AUTHENTICATION HEADERS
+# ============================================================
+
+@pytest.fixture
+def api_auth_headers(api_authenticated_user):
+    """Provide authorization headers for authenticated requests."""
+
+    return {
+        "Authorization": (
+            f"Bearer {api_authenticated_user['token']}"
+        ),
     }

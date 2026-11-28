@@ -6,47 +6,28 @@
 
 """Dependency injection and resource management for the Frameo API."""
 
-from frameo.integrations.quota import ProviderQuotaManager
-
-from frameo.integrations.gemini.client import GeminiClient
-
-from frameo.integrations.tmdb.client import TMDBClient
-
 from collections.abc import Iterator
-
 from threading import RLock
-
 from typing import Annotated, Any, Callable, TypeVar
 
 from fastapi import Depends, HTTPException, Request, status
 
 from frameo.api.config import APIConfig
-
 from frameo.storage.repository import MovieRepository
 
-from frameo.recommendations.popularity import (
-    PopularityRecommender,
-)
+from frameo.recommendations.popularity import PopularityRecommender
+from frameo.recommendations.content_based import ContentBasedRecommender
+from frameo.recommendations.collaborative import CollaborativeRecommender
+from frameo.recommendations.hybrid import HybridRecommender
 
-from frameo.recommendations.content_based import (
-    ContentBasedRecommender,
-)
+from frameo.integrations.quota import ProviderQuotaManager
+from frameo.integrations.tmdb.client import TMDBClient
+from frameo.integrations.tmdb.service import MovieEnrichmentService
+from frameo.integrations.gemini.client import GeminiClient
+from frameo.integrations.gemini.service import GeminiService
 
-from frameo.recommendations.collaborative import (
-    CollaborativeRecommender,
-)
-
-from frameo.recommendations.hybrid import (
-    HybridRecommender,
-)
-
-from frameo.integrations.tmdb.service import (
-    MovieEnrichmentService,
-)
-
-from frameo.integrations.gemini.service import (
-    GeminiService,
-)
+from frameo.users.service import UserService
+from frameo.users.personalization import PersonalizationService
 
 
 # ============================================================
@@ -57,29 +38,47 @@ ResourceType = TypeVar("ResourceType")
 
 
 # ============================================================
-# 02. APPLICATION RESOURCE MANAGER
+# 02. SHARED PERSONALIZATION ADAPTER
+# ============================================================
+
+class SharedPersonalizationService(PersonalizationService):
+    """Reuse application-level recommendation models."""
+
+    def __init__(
+        self,
+        user_service: UserService,
+        resources: "ApplicationResources",
+    ) -> None:
+        super().__init__(user_service=user_service)
+        self._application_resources = resources
+
+    def get_hybrid_recommender(self) -> HybridRecommender:
+        """Return the shared hybrid recommendation model."""
+
+        return self._application_resources.get_hybrid_recommender()
+
+    def get_popularity_recommender(self) -> PopularityRecommender:
+        """Return the shared popularity recommendation model."""
+
+        return self._application_resources.get_popularity_recommender()
+
+
+# ============================================================
+# 03. APPLICATION RESOURCE MANAGER
 # ============================================================
 
 class ApplicationResources:
     """Manage shared resources within one application instance."""
 
-    def __init__(
-        self,
-        config: APIConfig,
-    ) -> None:
-
+    def __init__(self, config: APIConfig) -> None:
         if not isinstance(config, APIConfig):
-
             raise ValueError(
                 "Config must be an APIConfig instance."
             )
 
         self.config = config
-
         self._resources: dict[str, Any] = {}
-
         self._lock = RLock()
-
         self._closed = False
 
     @property
@@ -87,21 +86,17 @@ class ApplicationResources:
         """Indicate whether the resource manager is closed."""
 
         with self._lock:
-
             return self._closed
 
     def _ensure_open(self) -> None:
         """Reject resource access after application shutdown."""
 
         if self._closed:
-
             raise RuntimeError(
                 "Application resources are closed."
             )
 
-    # ========================================================
-    # 03. LAZY SHARED RESOURCE INITIALIZATION
-    # ========================================================
+    # 04. LAZY SHARED RESOURCE INITIALIZATION
 
     def _get_or_create(
         self,
@@ -111,18 +106,14 @@ class ApplicationResources:
         """Create a shared resource only when first requested."""
 
         with self._lock:
-
             self._ensure_open()
 
             if name not in self._resources:
-
                 self._resources[name] = factory()
 
             return self._resources[name]
 
-    # ========================================================
-    # 04. MOVIE REPOSITORY
-    # ========================================================
+    # 05. MOVIE REPOSITORY
 
     def get_repository(self) -> MovieRepository:
         """Return the shared MovieLens repository."""
@@ -130,35 +121,29 @@ class ApplicationResources:
         return self._get_or_create(
             "repository",
             lambda: MovieRepository(
-                database_path=self.config.database_path
+                database_path=self.config.database_path,
             ),
         )
 
-    # ========================================================
-    # 05. RECOMMENDATION ENGINE RESOURCES
-    # ========================================================
+    # 06. RECOMMENDATION ENGINE RESOURCES
 
-    def get_popularity_recommender(
-        self,
-    ) -> PopularityRecommender:
+    def get_popularity_recommender(self) -> PopularityRecommender:
         """Return the shared popularity recommender."""
 
         return self._get_or_create(
             "popularity_recommender",
             lambda: PopularityRecommender(
-                database_path=self.config.database_path
+                database_path=self.config.database_path,
             ),
         )
 
-    def get_content_recommender(
-        self,
-    ) -> ContentBasedRecommender:
+    def get_content_recommender(self) -> ContentBasedRecommender:
         """Return the shared content-based recommender."""
 
         return self._get_or_create(
             "content_recommender",
             lambda: ContentBasedRecommender(
-                database_path=self.config.database_path
+                database_path=self.config.database_path,
             ),
         )
 
@@ -170,70 +155,66 @@ class ApplicationResources:
         return self._get_or_create(
             "collaborative_recommender",
             lambda: CollaborativeRecommender(
-                database_path=self.config.database_path
+                database_path=self.config.database_path,
             ),
         )
 
-    def get_hybrid_recommender(
-        self,
-    ) -> HybridRecommender:
+    def get_hybrid_recommender(self) -> HybridRecommender:
         """Return the shared hybrid recommender."""
 
         return self._get_or_create(
             "hybrid_recommender",
             lambda: HybridRecommender(
-                database_path=self.config.database_path
+                database_path=self.config.database_path,
             ),
         )
 
-    # ========================================================
-    # 06. EXTERNAL INTEGRATION SERVICES
-    # ========================================================
+    # 07. USER MANAGEMENT RESOURCES
 
-    def create_tmdb_service(
+    def get_user_service(self) -> UserService:
+        """Return the shared user management service."""
+
+        return self._get_or_create(
+            "user_service",
+            lambda: UserService(
+                database_path=self.config.users_database_path,
+                catalog_database_path=self.config.database_path,
+                movie_repository=self.get_repository(),
+            ),
+        )
+
+    def get_personalization_service(
         self,
-    ) -> MovieEnrichmentService:
-        """Create an isolated, quota-protected TMDB service."""
+    ) -> PersonalizationService:
+        """Return the shared user personalization service."""
 
-        with self._lock:
+        return self._get_or_create(
+            "personalization_service",
+            lambda: SharedPersonalizationService(
+                user_service=self.get_user_service(),
+                resources=self,
+            ),
+        )
 
-            self._ensure_open()
+    # 08. PERSISTENT PROVIDER QUOTAS
 
-            if not self.config.tmdb_enabled:
-
-                raise RuntimeError(
-                    "TMDB integration is disabled."
-                )
-
-            return MovieEnrichmentService(
-                database_path=self.config.database_path,
-                cache_path=self.config.tmdb_cache_path,
-                repository=self.get_repository(),
-                client_factory=lambda: TMDBClient(
-                    quota_manager=self.get_quota_manager(),
-                ),
-            )
-
-    def get_quota_manager(
-        self,
-    ) -> ProviderQuotaManager:
+    def get_quota_manager(self) -> ProviderQuotaManager:
         """Return the shared persistent provider quota manager."""
 
         with self._lock:
-
             self._ensure_open()
 
             if "quota_manager" not in self._resources:
-
                 quota_path = (
                     self.config.database_path.parent
                     / "provider_quota.db"
-                )
+                ).resolve()
 
                 if quota_path in {
                     self.config.database_path,
                     self.config.gemini_cache_path,
                     self.config.tmdb_cache_path,
+                    self.config.users_database_path,
                 }:
                     raise ValueError(
                         "Quota database must use a separate path."
@@ -247,17 +228,35 @@ class ApplicationResources:
 
             return self._resources["quota_manager"]
 
-    def create_gemini_service(
-        self,
-    ) -> GeminiService:
+    # 09. EXTERNAL INTEGRATION SERVICES
+
+    def create_tmdb_service(self) -> MovieEnrichmentService:
+        """Create an isolated, quota-protected TMDB service."""
+
+        with self._lock:
+            self._ensure_open()
+
+            if not self.config.tmdb_enabled:
+                raise RuntimeError(
+                    "TMDB integration is disabled."
+                )
+
+            return MovieEnrichmentService(
+                database_path=self.config.database_path,
+                cache_path=self.config.tmdb_cache_path,
+                repository=self.get_repository(),
+                client_factory=lambda: TMDBClient(
+                    quota_manager=self.get_quota_manager(),
+                ),
+            )
+
+    def create_gemini_service(self) -> GeminiService:
         """Create an isolated, quota-protected Gemini service."""
 
         with self._lock:
-
             self._ensure_open()
 
             if not self.config.gemini_enabled:
-
                 raise RuntimeError(
                     "Gemini integration is disabled."
                 )
@@ -271,17 +270,13 @@ class ApplicationResources:
                     quota_manager=self.get_quota_manager(),
                 ),
             )
-    # ========================================================
-    # 07. RESOURCE STATISTICS
-    # ========================================================
 
-    def get_resource_stats(
-        self,
-    ) -> dict[str, Any]:
+    # 10. RESOURCE STATISTICS
+
+    def get_resource_stats(self) -> dict[str, Any]:
         """Return non-sensitive resource initialization statistics."""
 
         with self._lock:
-
             initialized_resources = sorted(
                 self._resources.keys()
             )
@@ -307,30 +302,30 @@ class ApplicationResources:
                 "hybrid_recommender_initialized": (
                     "hybrid_recommender" in self._resources
                 ),
+                "user_service_initialized": (
+                    "user_service" in self._resources
+                ),
+                "personalization_service_initialized": (
+                    "personalization_service" in self._resources
+                ),
             }
 
-    # ========================================================
-    # 08. RESOURCE CLEANUP
-    # ========================================================
+    # 11. RESOURCE CLEANUP
 
     def close(self) -> None:
         """Release references to shared application resources."""
 
         with self._lock:
-
             if self._closed:
-
                 return
 
             self._closed = True
-
             self._resources.clear()
 
     def __enter__(self) -> "ApplicationResources":
         """Enter the resource manager context."""
 
         with self._lock:
-
             self._ensure_open()
 
         return self
@@ -347,12 +342,10 @@ class ApplicationResources:
 
 
 # ============================================================
-# 09. FASTAPI CONFIGURATION DEPENDENCY
+# 12. FASTAPI CONFIGURATION DEPENDENCY
 # ============================================================
 
-def get_api_config(
-    request: Request,
-) -> APIConfig:
+def get_api_config(request: Request) -> APIConfig:
     """Retrieve the configuration associated with the application."""
 
     config = getattr(
@@ -362,7 +355,6 @@ def get_api_config(
     )
 
     if not isinstance(config, APIConfig):
-
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Application configuration is unavailable.",
@@ -372,7 +364,7 @@ def get_api_config(
 
 
 # ============================================================
-# 10. FASTAPI RESOURCE MANAGER DEPENDENCY
+# 13. FASTAPI RESOURCE MANAGER DEPENDENCY
 # ============================================================
 
 def get_application_resources(
@@ -397,7 +389,6 @@ def get_application_resources(
         or not isinstance(resources, ApplicationResources)
         or resources.is_closed
     ):
-
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Application resources are unavailable.",
@@ -407,7 +398,7 @@ def get_application_resources(
 
 
 # ============================================================
-# 11. MOVIE REPOSITORY DEPENDENCY
+# 14. MOVIE REPOSITORY DEPENDENCY
 # ============================================================
 
 def get_movie_repository(
@@ -422,7 +413,7 @@ def get_movie_repository(
 
 
 # ============================================================
-# 12. RECOMMENDATION ENGINE DEPENDENCIES
+# 15. RECOMMENDATION ENGINE DEPENDENCIES
 # ============================================================
 
 def get_popularity_recommender(
@@ -470,7 +461,33 @@ def get_hybrid_recommender(
 
 
 # ============================================================
-# 13. TMDB SERVICE DEPENDENCY
+# 16. USER MANAGEMENT DEPENDENCIES
+# ============================================================
+
+def get_user_service(
+    resources: Annotated[
+        ApplicationResources,
+        Depends(get_application_resources),
+    ],
+) -> UserService:
+    """Provide the shared user management service."""
+
+    return resources.get_user_service()
+
+
+def get_personalization_service(
+    resources: Annotated[
+        ApplicationResources,
+        Depends(get_application_resources),
+    ],
+) -> PersonalizationService:
+    """Provide the shared user personalization service."""
+
+    return resources.get_personalization_service()
+
+
+# ============================================================
+# 17. TMDB SERVICE DEPENDENCY
 # ============================================================
 
 def get_tmdb_service(
@@ -482,7 +499,6 @@ def get_tmdb_service(
     """Provide an isolated TMDB service for the current request."""
 
     if not resources.config.tmdb_enabled:
-
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="TMDB integration is currently unavailable.",
@@ -492,7 +508,7 @@ def get_tmdb_service(
 
 
 # ============================================================
-# 14. GEMINI SERVICE DEPENDENCY
+# 18. GEMINI SERVICE DEPENDENCY
 # ============================================================
 
 def get_gemini_service(
@@ -504,7 +520,6 @@ def get_gemini_service(
     """Provide an isolated Gemini service for the current request."""
 
     if not resources.config.gemini_enabled:
-
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Gemini integration is currently unavailable.",
@@ -513,16 +528,14 @@ def get_gemini_service(
     service = resources.create_gemini_service()
 
     try:
-
         yield service
 
     finally:
-
         service.close()
 
 
 # ============================================================
-# 15. REUSABLE FASTAPI DEPENDENCY ANNOTATIONS
+# 19. REUSABLE FASTAPI DEPENDENCY ANNOTATIONS
 # ============================================================
 
 APIConfigDependency = Annotated[
@@ -568,4 +581,14 @@ TMDBServiceDependency = Annotated[
 GeminiServiceDependency = Annotated[
     GeminiService,
     Depends(get_gemini_service),
+]
+
+UserServiceDependency = Annotated[
+    UserService,
+    Depends(get_user_service),
+]
+
+PersonalizationServiceDependency = Annotated[
+    PersonalizationService,
+    Depends(get_personalization_service),
 ]

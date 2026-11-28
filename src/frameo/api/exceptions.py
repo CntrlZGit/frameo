@@ -23,6 +23,21 @@ from frameo.api.schemas.common import (
     ValidationErrorDetail,
 )
 
+from frameo.users.exceptions import (
+    UserError,
+    UserValidationError,
+    UserStorageError,
+    UserNotFoundError,
+    UsernameAlreadyExistsError,
+    UserInactiveError,
+    AuthenticationError,
+    InvalidCredentialsError,
+    InvalidSessionError,
+    ExpiredSessionError,
+    UserMovieNotFoundError,
+    UserRatingNotFoundError,
+)
+
 
 # ============================================================
 # 01. MODULE CONFIGURATION
@@ -66,7 +81,70 @@ PUBLIC_RESPONSE_HEADERS = frozenset({
 
 
 # ============================================================
-# 02. PUBLIC ERROR CODE RESOLUTION
+# 02. USER ERROR CONFIGURATION
+# ============================================================
+
+USER_ERROR_RESPONSES = {
+    UserValidationError: (
+        422,
+        "user_validation_error",
+        "The provided user data is invalid.",
+    ),
+    InvalidCredentialsError: (
+        401,
+        "invalid_credentials",
+        "Invalid username or password.",
+    ),
+    InvalidSessionError: (
+        401,
+        "invalid_session",
+        "The authentication session is invalid.",
+    ),
+    ExpiredSessionError: (
+        401,
+        "expired_session",
+        "The authentication session has expired.",
+    ),
+    AuthenticationError: (
+        401,
+        "authentication_failed",
+        "Authentication failed.",
+    ),
+    UserInactiveError: (
+        403,
+        "user_inactive",
+        "The user account is inactive.",
+    ),
+    UserNotFoundError: (
+        404,
+        "user_not_found",
+        "User account not found.",
+    ),
+    UserMovieNotFoundError: (
+        404,
+        "movie_not_found",
+        "Movie not found.",
+    ),
+    UserRatingNotFoundError: (
+        404,
+        "user_rating_not_found",
+        "Personal movie rating not found.",
+    ),
+    UsernameAlreadyExistsError: (
+        409,
+        "username_already_exists",
+        "The requested username is unavailable.",
+    ),
+    UserStorageError: (
+        503,
+        "user_storage_unavailable",
+        "User data is temporarily unavailable.",
+    ),
+}
+
+
+# ============================================================
+# 03. PUBLIC ERROR CODE RESOLUTION
 # ============================================================
 
 def resolve_error_code(
@@ -94,7 +172,7 @@ def resolve_error_code(
 
 
 # ============================================================
-# 03. DEFAULT HTTP ERROR MESSAGES
+# 04. DEFAULT HTTP ERROR MESSAGES
 # ============================================================
 
 def get_default_error_message(
@@ -116,7 +194,7 @@ def get_default_error_message(
 
 
 # ============================================================
-# 04. PUBLIC RESPONSE HEADER FILTERING
+# 05. PUBLIC RESPONSE HEADER FILTERING
 # ============================================================
 
 def filter_error_headers(
@@ -132,7 +210,6 @@ def filter_error_headers(
         return public_headers
 
     for name, value in headers.items():
-
         if (
             isinstance(name, str)
             and isinstance(value, str)
@@ -146,7 +223,7 @@ def filter_error_headers(
 
 
 # ============================================================
-# 05. STANDARD ERROR RESPONSE BUILDER
+# 06. STANDARD ERROR RESPONSE BUILDER
 # ============================================================
 
 def build_error_response(
@@ -174,7 +251,7 @@ def build_error_response(
 
 
 # ============================================================
-# 06. VALIDATION DETAIL NORMALIZATION
+# 07. VALIDATION DETAIL NORMALIZATION
 # ============================================================
 
 def normalize_validation_details(
@@ -236,7 +313,7 @@ def normalize_validation_details(
 
 
 # ============================================================
-# 07. HTTP EXCEPTION HANDLER
+# 08. HTTP EXCEPTION HANDLER
 # ============================================================
 
 async def handle_http_exception(
@@ -292,7 +369,7 @@ async def handle_http_exception(
 
 
 # ============================================================
-# 08. REQUEST VALIDATION EXCEPTION HANDLER
+# 09. REQUEST VALIDATION EXCEPTION HANDLER
 # ============================================================
 
 async def handle_request_validation_error(
@@ -314,7 +391,64 @@ async def handle_request_validation_error(
 
 
 # ============================================================
-# 09. DATABASE EXCEPTION HANDLER
+# 10. USER EXCEPTION RESOLUTION
+# ============================================================
+
+def resolve_user_error(
+    exception: UserError,
+) -> tuple[int, str, str]:
+    """Resolve domain exceptions into safe public API errors."""
+
+    for exception_type in type(exception).__mro__:
+
+        if exception_type in USER_ERROR_RESPONSES:
+            return USER_ERROR_RESPONSES[exception_type]
+
+    return (
+        500,
+        "internal_server_error",
+        "An unexpected internal error occurred.",
+    )
+
+
+# ============================================================
+# 11. USER EXCEPTION HANDLER
+# ============================================================
+
+async def handle_user_error(
+    request: Request,
+    exception: UserError,
+) -> JSONResponse:
+    """Handle user errors without exposing sensitive information."""
+
+    status_code, code, message = resolve_user_error(
+        exception
+    )
+
+    headers = None
+
+    if status_code == status.HTTP_401_UNAUTHORIZED:
+        headers = {
+            "WWW-Authenticate": "Bearer",
+        }
+
+    if status_code >= 500:
+        logger.error(
+            "User operation failed: exception_type=%s code=%s",
+            type(exception).__name__,
+            code,
+        )
+
+    return build_error_response(
+        status_code=status_code,
+        code=code,
+        message=message,
+        headers=headers,
+    )
+
+
+# ============================================================
+# 12. DATABASE EXCEPTION HANDLER
 # ============================================================
 
 async def handle_database_error(
@@ -336,7 +470,7 @@ async def handle_database_error(
 
 
 # ============================================================
-# 10. UNEXPECTED EXCEPTION HANDLER
+# 13. UNEXPECTED EXCEPTION HANDLER
 # ============================================================
 
 async def handle_internal_error(
@@ -358,7 +492,7 @@ async def handle_internal_error(
 
 
 # ============================================================
-# 11. EXCEPTION HANDLER REGISTRATION
+# 14. EXCEPTION HANDLER REGISTRATION
 # ============================================================
 
 def register_exception_handlers(
@@ -374,6 +508,11 @@ def register_exception_handlers(
     application.add_exception_handler(
         RequestValidationError,
         handle_request_validation_error,
+    )
+
+    application.add_exception_handler(
+        UserError,
+        handle_user_error,
     )
 
     application.add_exception_handler(

@@ -27,13 +27,9 @@ DEFAULT_APP_DESCRIPTION = (
 )
 
 DEFAULT_APP_VERSION = "0.1.0"
-
 DEFAULT_ENVIRONMENT = "development"
-
 DEFAULT_API_PREFIX = "/api/v1"
-
 DEFAULT_HOST = "127.0.0.1"
-
 DEFAULT_PORT = 8000
 
 DEFAULT_DATABASE_PATH = Path(
@@ -48,8 +44,11 @@ DEFAULT_GEMINI_CACHE_PATH = Path(
     "data/processed/gemini_cache.db"
 )
 
-DEFAULT_PAGE_SIZE = 20
+DEFAULT_USERS_DATABASE_PATH = Path(
+    "data/processed/frameo_users.db"
+)
 
+DEFAULT_PAGE_SIZE = 20
 DEFAULT_MAX_PAGE_SIZE = 100
 
 DEFAULT_CORS_ORIGINS = (
@@ -78,7 +77,6 @@ def validate_text(
     """Validate and normalize a non-empty text value."""
 
     if not isinstance(value, str):
-
         raise ValueError(
             f"{field_name} must be a string."
         )
@@ -86,13 +84,11 @@ def validate_text(
     value = value.strip()
 
     if not value:
-
         raise ValueError(
             f"{field_name} must not be empty."
         )
 
     if len(value) > max_length:
-
         raise ValueError(
             f"{field_name} exceeds the maximum length."
         )
@@ -107,7 +103,6 @@ def validate_boolean(
     """Validate a strict boolean value."""
 
     if type(value) is not bool:
-
         raise ValueError(
             f"{field_name} must be a boolean."
         )
@@ -124,13 +119,11 @@ def validate_integer(
     """Validate an integer within an inclusive range."""
 
     if type(value) is not int:
-
         raise ValueError(
             f"{field_name} must be an integer."
         )
 
     if not minimum <= value <= maximum:
-
         raise ValueError(
             f"{field_name} must be between "
             f"{minimum} and {maximum}."
@@ -146,7 +139,6 @@ def validate_database_path(
     """Validate a persistent SQLite database path."""
 
     if not isinstance(value, (str, Path)):
-
         raise ValueError(
             f"{field_name} must be a string or Path."
         )
@@ -154,19 +146,16 @@ def validate_database_path(
     raw_path = str(value).strip()
 
     if not raw_path:
-
         raise ValueError(
             f"{field_name} must not be empty."
         )
 
     if raw_path == ":memory:":
-
         raise ValueError(
             f"{field_name} must use a persistent database."
         )
 
     if "\x00" in raw_path:
-
         raise ValueError(
             f"{field_name} contains invalid characters."
         )
@@ -178,13 +167,11 @@ def validate_database_path(
         ".sqlite",
         ".sqlite3",
     ):
-
         raise ValueError(
             f"{field_name} must reference a SQLite database file."
         )
 
     if path.exists() and not path.is_file():
-
         raise ValueError(
             f"{field_name} must reference a file."
         )
@@ -205,7 +192,6 @@ def validate_api_prefix(value: str) -> str:
         r"/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*",
         value,
     ):
-
         raise ValueError(
             "API prefix must contain valid URL path segments."
         )
@@ -219,13 +205,11 @@ def validate_cors_origins(
     """Validate explicit HTTP and HTTPS CORS origins."""
 
     if not isinstance(origins, (tuple, list)):
-
         raise ValueError(
             "CORS origins must be a tuple or list."
         )
 
     if len(origins) > 50:
-
         raise ValueError(
             "Too many CORS origins."
         )
@@ -233,7 +217,6 @@ def validate_cors_origins(
     normalized_origins = []
 
     for origin in origins:
-
         origin = validate_text(
             origin,
             "CORS origin",
@@ -241,7 +224,6 @@ def validate_cors_origins(
         )
 
         if "*" in origin:
-
             raise ValueError(
                 "Wildcard CORS origins are not allowed."
             )
@@ -251,45 +233,36 @@ def validate_cors_origins(
             or ord(character) < 32
             for character in origin
         ):
-
             raise ValueError(
                 "CORS origin contains invalid characters."
             )
 
         if "\\" in origin:
-
             raise ValueError(
                 "CORS origin contains invalid characters."
             )
 
         try:
-
             parsed = urlsplit(origin)
-
             hostname = parsed.hostname
-
             port = parsed.port
 
         except ValueError:
-
             raise ValueError(
                 "Invalid CORS origin."
             ) from None
 
         if parsed.scheme not in ("http", "https"):
-
             raise ValueError(
                 "CORS origins must use HTTP or HTTPS."
             )
 
         if not hostname or not parsed.netloc:
-
             raise ValueError(
                 "CORS origin must include a hostname."
             )
 
         if parsed.username is not None or parsed.password is not None:
-
             raise ValueError(
                 "CORS origins must not contain credentials."
             )
@@ -299,14 +272,12 @@ def validate_cors_origins(
             or "?" in origin
             or "#" in origin
         ):
-
             raise ValueError(
                 "CORS origins must not contain paths, "
                 "query parameters, or fragments."
             )
 
         if port is not None and not 1 <= port <= 65535:
-
             raise ValueError(
                 "Invalid CORS origin port."
             )
@@ -314,7 +285,6 @@ def validate_cors_origins(
         normalized_host = hostname.lower()
 
         if ":" in normalized_host:
-
             normalized_host = f"[{normalized_host}]"
 
         default_port = (
@@ -322,7 +292,6 @@ def validate_cors_origins(
         )
 
         if port is not None and port != default_port:
-
             normalized_host += f":{port}"
 
         normalized_origin = (
@@ -330,7 +299,6 @@ def validate_cors_origins(
         )
 
         if normalized_origin not in normalized_origins:
-
             normalized_origins.append(
                 normalized_origin
             )
@@ -351,7 +319,6 @@ def read_env_text(
     value = os.getenv(name)
 
     if value is None:
-
         return default
 
     return validate_text(
@@ -370,17 +337,14 @@ def read_env_boolean(
     value = os.getenv(name)
 
     if value is None:
-
         return default
 
     normalized = value.strip().lower()
 
     if normalized in ("true", "1", "yes", "on"):
-
         return True
 
     if normalized in ("false", "0", "no", "off"):
-
         return False
 
     raise ValueError(
@@ -397,7 +361,6 @@ def read_env_integer(
     value = os.getenv(name)
 
     if value is None:
-
         return default
 
     normalized = value.strip()
@@ -406,17 +369,14 @@ def read_env_integer(
         r"[+-]?[0-9]+",
         normalized,
     ):
-
         raise ValueError(
             f"{name} must contain a valid integer."
         )
 
     try:
-
         return int(normalized)
 
     except ValueError:
-
         raise ValueError(
             f"{name} must contain a valid integer."
         ) from None
@@ -432,11 +392,9 @@ def read_env_cors_origins(
     )
 
     if value is None:
-
         return default
 
     if not value.strip():
-
         return ()
 
     return validate_cors_origins(
@@ -456,40 +414,31 @@ class APIConfig:
     """Validated configuration for the Frameo REST API."""
 
     app_name: str = DEFAULT_APP_NAME
-
     app_description: str = DEFAULT_APP_DESCRIPTION
-
     app_version: str = DEFAULT_APP_VERSION
 
     environment: str = DEFAULT_ENVIRONMENT
-
     api_prefix: str = DEFAULT_API_PREFIX
 
     host: str = DEFAULT_HOST
-
     port: int = DEFAULT_PORT
-
     debug: bool = False
 
     database_path: Path = DEFAULT_DATABASE_PATH
-
     tmdb_cache_path: Path = DEFAULT_TMDB_CACHE_PATH
-
     gemini_cache_path: Path = DEFAULT_GEMINI_CACHE_PATH
 
     default_page_size: int = DEFAULT_PAGE_SIZE
-
     max_page_size: int = DEFAULT_MAX_PAGE_SIZE
 
     cors_origins: tuple[str, ...] = DEFAULT_CORS_ORIGINS
-
     cors_allow_credentials: bool = False
 
     docs_enabled: bool = True
-
     tmdb_enabled: bool = True
-
     gemini_enabled: bool = True
+
+    users_database_path: Path = DEFAULT_USERS_DATABASE_PATH
 
     # ========================================================
     # 05. CONFIGURATION VALIDATION
@@ -535,7 +484,6 @@ class APIConfig:
         ).lower()
 
         if environment not in SUPPORTED_ENVIRONMENTS:
-
             raise ValueError(
                 "Unsupported application environment."
             )
@@ -564,7 +512,6 @@ class APIConfig:
             any(character.isspace() for character in host)
             or any(character in host for character in "/\\?#@")
         ):
-
             raise ValueError(
                 "Server host contains invalid characters."
             )
@@ -588,7 +535,6 @@ class APIConfig:
         )
 
         if environment == "production" and self.debug:
-
             raise ValueError(
                 "Debug mode must be disabled in production."
             )
@@ -597,8 +543,8 @@ class APIConfig:
             "database_path",
             "tmdb_cache_path",
             "gemini_cache_path",
+            "users_database_path",
         ):
-
             object.__setattr__(
                 self,
                 field_name,
@@ -612,12 +558,16 @@ class APIConfig:
             self.database_path,
             self.tmdb_cache_path,
             self.gemini_cache_path,
+            self.users_database_path,
+            (
+                self.database_path.parent / "provider_quota.db"
+            ).resolve(),
         }
 
-        if len(database_paths) != 3:
-
+        if len(database_paths) != 5:
             raise ValueError(
-                "Catalog and cache databases must use separate paths."
+                "Catalog, user, cache, and quota databases "
+                "must use separate paths."
             )
 
         validate_integer(
@@ -635,7 +585,6 @@ class APIConfig:
         )
 
         if self.default_page_size > self.max_page_size:
-
             raise ValueError(
                 "Default page size cannot exceed maximum page size."
             )
@@ -654,7 +603,6 @@ class APIConfig:
             "tmdb_enabled",
             "gemini_enabled",
         ):
-
             validate_boolean(
                 getattr(self, field_name),
                 field_name,
@@ -796,6 +744,12 @@ def load_api_config(
             read_env_text(
                 "FRAMEO_GEMINI_CACHE_PATH",
                 str(DEFAULT_GEMINI_CACHE_PATH),
+            )
+        ),
+        users_database_path=Path(
+            read_env_text(
+                "FRAMEO_USERS_DATABASE_PATH",
+                str(DEFAULT_USERS_DATABASE_PATH),
             )
         ),
         default_page_size=read_env_integer(
