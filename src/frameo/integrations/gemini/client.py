@@ -10,6 +10,12 @@ import json
 import math
 import time
 
+from frameo.integrations.quota import (
+    ProviderQuotaManager,
+    ProviderQuotaExceededError,
+    ProviderQuotaStorageError,
+)
+
 from typing import Any
 
 import httpx
@@ -91,6 +97,7 @@ class GeminiClient:
         self,
         config: GeminiConfig | None = None,
         sdk_client: Any | None = None,
+        quota_manager: ProviderQuotaManager | None = None,
     ) -> None:
         """Initialize configuration and the underlying SDK client."""
 
@@ -112,6 +119,8 @@ class GeminiClient:
             ) from None
 
         self._closed = False
+
+        self._quota_manager = quota_manager
 
         self._owns_client = sdk_client is None
 
@@ -907,6 +916,28 @@ class GeminiClient:
         )
 
         for attempt in range(total_attempts):
+
+            if self._quota_manager is not None:
+
+                try:
+
+                    self._quota_manager.require_request(
+                        "gemini"
+                    )
+
+                except ProviderQuotaExceededError as error:
+
+                    raise GeminiQuotaExceededError(
+                        "The local Gemini request quota has been exhausted.",
+                        status_code=429,
+                        retry_after=error.retry_after,
+                    ) from None
+
+                except ProviderQuotaStorageError:
+
+                    raise GeminiConnectionError(
+                        "Gemini quota storage is unavailable."
+                    ) from None
 
             self._request_count += 1
 

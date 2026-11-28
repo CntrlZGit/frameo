@@ -1,3 +1,4 @@
+
 # ============================================================
 # FRAMEO — Intelligent Movie Discovery Platform
 # Developed by CntrlZ
@@ -22,8 +23,12 @@ dependencies = [
     "pandas==3.1.1",
     "numpy==2.5.5",
     "httpx==0.29.0",
+    "httpx2==2.16.2",
     "python-dotenv==1.2.4",
-    "google-genai==3.6.1"
+    "google-genai==3.6.1",
+    "fastapi==0.165.0",
+    "uvicorn==0.54.0",
+    "pydantic==2.14.4"
 ]
 
 [project.optional-dependencies]

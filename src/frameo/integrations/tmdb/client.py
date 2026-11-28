@@ -9,6 +9,11 @@ import math
 import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from frameo.integrations.quota import (
+    ProviderQuotaManager,
+    ProviderQuotaExceededError,
+    ProviderQuotaStorageError,
+)
 
 import httpx
 
@@ -56,6 +61,7 @@ class TMDBClient:
         self,
         config: TMDBConfig | None = None,
         transport: httpx.BaseTransport | None = None,
+        quota_manager: ProviderQuotaManager | None = None,
     ):
         """Initialize a reusable HTTP client."""
 
@@ -74,6 +80,7 @@ class TMDBClient:
             )
 
         self.config = config
+        self._quota_manager = quota_manager
 
         self._client = httpx.Client(
             base_url=config.base_url,
@@ -291,6 +298,28 @@ class TMDBClient:
         total_attempts = self.config.max_retries + 1
 
         for attempt in range(total_attempts):
+
+            if self._quota_manager is not None:
+
+                try:
+
+                    self._quota_manager.require_request(
+                        "tmdb"
+                    )
+
+                except ProviderQuotaExceededError as error:
+
+                    raise TMDBRateLimitError(
+                        "The local TMDB request quota has been exhausted.",
+                        status_code=429,
+                        retry_after=error.retry_after,
+                    ) from None
+
+                except ProviderQuotaStorageError:
+
+                    raise TMDBConnectionError(
+                        "TMDB quota storage is unavailable."
+                    ) from None
 
             try:
                 response = self._client.get(
