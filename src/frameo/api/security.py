@@ -108,9 +108,6 @@ DEFAULT_RATE_LIMITS = {
 }
 
 DEFAULT_GLOBAL_LIMITS = {
-    "tmdb": RateLimitPolicy(
-        200, SECONDS_PER_DAY
-    ),
     "gemini": RateLimitPolicy(
         20, SECONDS_PER_DAY
     ),

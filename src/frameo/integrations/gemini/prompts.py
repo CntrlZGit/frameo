@@ -198,6 +198,24 @@ Rules:
 19. If the request cannot be interpreted reliably, avoid
     inventing filters.
 20. Return only a valid JSON object.
+21. Interpret the latest query together with conversation
+    history when available.
+22. For follow-up requests, preserve previous filters unless
+    the user explicitly changes or removes them.
+23. A request for more movies must preserve the current
+    genres, release years, rating requirements and exclusions.
+24. When the user starts a new independent search, do not
+    retain unrelated filters from earlier searches.
+25. Apply newly requested exclusions without removing
+    unrelated existing filters.
+26. Interpret these rules consistently in English and Spanish.
+27. A request for movies released after a specific year
+    requires a minimum release year of that year plus one.
+28. Do not interpret a reference movie in a similarity
+    request as an exact title search.
+29. Do not convert conversational phrases such as
+    "similar to", "more movies" or "parecidas a"
+    into literal thematic keywords.
 """.strip()
 
 
@@ -297,6 +315,16 @@ Rules:
     movie discovery purpose.
 13. Return only a valid JSON object.
 14. Keep the response concise and easy to understand.
+15. The number of movies announced in the answer must
+    exactly match recommended_movie_ids.
+16. Return the requested number of recommendations when
+    enough suitable catalog candidates are available.
+17. If fewer suitable movies are available, state the
+    actual number without inventing additional results.
+18. Do not repeat previously recommended movies when
+    the user explicitly requests more or different movies.
+19. Structured preferences and catalog evidence take
+    precedence over conflicting historical recommendations.
 
 The answer field should contain the user-facing response.
 
@@ -1148,6 +1176,7 @@ def build_preference_prompt(
     query: str,
     language: str = DEFAULT_LANGUAGE,
     current_year: int | None = None,
+    history: list[dict[str, str]] | None = None,
 ) -> PromptRequest:
     """Build a structured natural language preference request."""
 
@@ -1177,6 +1206,14 @@ def build_preference_prompt(
     payload = {
         "query": normalized_query,
         "current_year": resolved_year,
+        **(
+            {
+                "conversation_history":
+                    normalize_conversation_history(history)
+            }
+            if history is not None
+            else {}
+        ),
         "supported_genres": list(
             SUPPORTED_GENRES
         ),

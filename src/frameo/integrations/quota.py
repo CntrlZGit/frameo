@@ -104,7 +104,7 @@ DEFAULT_PROVIDER_POLICIES = {
     ),
     "tmdb": ProviderQuotaPolicy(
         requests_per_minute=20,
-        requests_per_day=1000,
+        requests_per_day=200,
     ),
 }
 

@@ -1,0 +1,247 @@
+
+<!-- ============================================================
+     FRAMEO — Intelligent Movie Discovery Platform
+     Developed by CntrlZ
+     ============================================================ -->
+
+<svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="400"
+    height="600"
+    viewBox="0 0 400 600"
+    role="img"
+    aria-labelledby="poster-title poster-description"
+>
+
+    <title id="poster-title">
+        FRAMEO Movie Poster Placeholder
+    </title>
+
+    <desc id="poster-description">
+        Alternative movie poster displayed when
+        official cinematic artwork is unavailable.
+    </desc>
+
+    <defs>
+
+        <!-- Background gradient -->
+
+        <linearGradient
+            id="background-gradient"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+        >
+
+            <stop
+                offset="0%"
+                stop-color="#172133"
+            />
+
+            <stop
+                offset="55%"
+                stop-color="#111827"
+            />
+
+            <stop
+                offset="100%"
+                stop-color="#080D17"
+            />
+
+        </linearGradient>
+
+        <!-- Ambient brand lighting -->
+
+        <radialGradient
+            id="ambient-glow"
+            cx="50%"
+            cy="42%"
+            r="60%"
+        >
+
+            <stop
+                offset="0%"
+                stop-color="#2563EB"
+                stop-opacity="0.14"
+            />
+
+            <stop
+                offset="100%"
+                stop-color="#2563EB"
+                stop-opacity="0"
+            />
+
+        </radialGradient>
+
+        <!-- Brand gradient -->
+
+        <linearGradient
+            id="brand-gradient"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+        >
+
+            <stop
+                offset="0%"
+                stop-color="#2563EB"
+            />
+
+            <stop
+                offset="100%"
+                stop-color="#2DD4BF"
+            />
+
+        </linearGradient>
+
+        <!-- Decorative grid -->
+
+        <pattern
+            id="background-grid"
+            width="40"
+            height="40"
+            patternUnits="userSpaceOnUse"
+        >
+
+            <path
+                d="M 40 0 L 0 0 0 40"
+                fill="none"
+                stroke="#94A3B8"
+                stroke-width="0.5"
+                opacity="0.06"
+            />
+
+        </pattern>
+
+    </defs>
+
+    <!-- Background -->
+
+    <rect
+        width="400"
+        height="600"
+        fill="url(#background-gradient)"
+    />
+
+    <rect
+        width="400"
+        height="600"
+        fill="url(#background-grid)"
+    />
+
+    <rect
+        width="400"
+        height="600"
+        fill="url(#ambient-glow)"
+    />
+
+    <!-- Decorative border -->
+
+    <rect
+        x="18"
+        y="18"
+        width="364"
+        height="564"
+        rx="16"
+        fill="none"
+        stroke="#243044"
+        stroke-width="1"
+    />
+
+    <!-- Icon background -->
+
+    <circle
+        cx="200"
+        cy="245"
+        r="66"
+        fill="#172133"
+        stroke="#243044"
+        stroke-width="1.5"
+    />
+
+    <!-- Film icon -->
+
+    <g
+        transform="translate(164 209) scale(3)"
+        fill="none"
+        stroke="url(#brand-gradient)"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+    >
+
+        <rect
+            x="3"
+            y="3"
+            width="18"
+            height="18"
+            rx="3"
+        />
+
+        <path
+            d="M7 3v18
+               M17 3v18
+               M3 8h4
+               M3 16h4
+               M17 8h4
+               M17 16h4"
+        />
+
+    </g>
+
+    <!-- Brand name -->
+
+    <text
+        x="200"
+        y="355"
+        fill="#F8FAFC"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="25"
+        font-weight="700"
+        letter-spacing="6"
+        text-anchor="middle"
+    >
+        FRAMEO
+    </text>
+
+    <!-- Separator -->
+
+    <rect
+        x="175"
+        y="374"
+        width="50"
+        height="2"
+        rx="1"
+        fill="url(#brand-gradient)"
+    />
+
+    <!-- Placeholder message -->
+
+    <text
+        x="200"
+        y="407"
+        fill="#94A3B8"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="13"
+        letter-spacing="2"
+        text-anchor="middle"
+    >
+        POSTER UNAVAILABLE
+    </text>
+
+    <!-- Brand tagline -->
+
+    <text
+        x="200"
+        y="545"
+        fill="#94A3B8"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="12"
+        text-anchor="middle"
+    >
+        Your next favorite movie.
+    </text>
+
+</svg>

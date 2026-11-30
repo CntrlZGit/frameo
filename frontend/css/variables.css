@@ -1,0 +1,213 @@
+/* ============================================================
+   FRAMEO — Intelligent Movie Discovery Platform
+   Developed by CntrlZ
+   ============================================================ */
+
+:root {
+
+    /* Brand colors */
+
+    --color-primary: #2563EB;
+    --color-primary-hover: #3B82F6;
+    --color-primary-active: #1D4ED8;
+
+    --color-accent: #2DD4BF;
+    --color-accent-hover: #5EEAD4;
+
+    /* Background colors */
+
+    --color-background: #080D17;
+    --color-sidebar: #0B111D;
+    --color-surface: #111827;
+    --color-surface-elevated: #172133;
+    --color-surface-hover: #1E293B;
+
+    /* Text colors */
+
+    --color-text-primary: #F8FAFC;
+    --color-text-secondary: #CBD5E1;
+    --color-text-muted: #94A3B8;
+    --color-text-inverse: #080D17;
+
+    /* Border colors */
+
+    --color-border: #243044;
+    --color-border-hover: #475569;
+
+    /* Semantic colors */
+
+    --color-success: #22C55E;
+    --color-warning: #F59E0B;
+    --color-error: #EF4444;
+    --color-info: #60A5FA;
+    --color-rating: #FBBF24;
+    --color-favorite: #F43F5E;
+
+    /* Overlay colors */
+
+    --overlay-light: rgba(8, 13, 23, 0.25);
+    --overlay-medium: rgba(8, 13, 23, 0.60);
+    --overlay-dark: rgba(8, 13, 23, 0.90);
+
+    /* Gradients */
+
+    --gradient-brand: linear-gradient(
+        135deg,
+        #2563EB,
+        #2DD4BF
+    );
+
+    --gradient-hero-horizontal: linear-gradient(
+        90deg,
+        #080D17 0%,
+        rgba(8, 13, 23, 0.90) 25%,
+        rgba(8, 13, 23, 0.40) 65%,
+        transparent 100%
+    );
+
+    --gradient-hero-vertical: linear-gradient(
+        0deg,
+        #080D17 0%,
+        rgba(8, 13, 23, 0.30) 45%,
+        transparent 100%
+    );
+
+    --gradient-ai: linear-gradient(
+        135deg,
+        #102B33,
+        #13213B
+    );
+
+    /* Typography */
+
+    --font-family-base:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Arial,
+        sans-serif;
+
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.25rem;
+    --font-size-2xl: 1.5rem;
+    --font-size-3xl: 2rem;
+    --font-size-4xl: 2.5rem;
+    --font-size-5xl: 3rem;
+
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-extrabold: 800;
+
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.75;
+
+    /* Spacing */
+
+    --space-0: 0;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+
+    /* Border radius */
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-2xl: 24px;
+    --radius-full: 9999px;
+
+    /* Shadows */
+
+    --shadow-sm:
+        0 2px 8px rgba(0, 0, 0, 0.15);
+
+    --shadow-md:
+        0 8px 24px rgba(0, 0, 0, 0.25);
+
+    --shadow-lg:
+        0 16px 48px rgba(0, 0, 0, 0.35);
+
+    --shadow-xl:
+        0 24px 64px rgba(0, 0, 0, 0.45);
+
+    --shadow-primary:
+        0 0 24px rgba(37, 99, 235, 0.25);
+
+    --shadow-accent:
+        0 0 24px rgba(45, 212, 191, 0.20);
+
+    /* Application layout */
+
+    --sidebar-width: 240px;
+    --sidebar-collapsed-width: 72px;
+
+    --header-height: 72px;
+    --mobile-navigation-height: 64px;
+
+    --content-max-width: 1920px;
+    --content-padding: 32px;
+
+    /* Movie cards */
+
+    --poster-aspect-ratio: 2 / 3;
+    --backdrop-aspect-ratio: 16 / 9;
+
+    --movie-card-min-width: 160px;
+    --movie-card-gap: 20px;
+
+    --movie-card-hover-scale: 1.035;
+
+    /* Featured movie */
+
+    --hero-min-height: 420px;
+    --hero-max-height: 640px;
+
+    /* Transitions */
+
+    --transition-fast: 150ms;
+    --transition-normal: 250ms;
+    --transition-slow: 400ms;
+
+    --ease-standard: cubic-bezier(
+        0.4, 0, 0.2, 1
+    );
+
+    --ease-out: cubic-bezier(
+        0, 0, 0.2, 1
+    );
+
+    /* Layer management */
+
+    --z-base: 0;
+    --z-dropdown: 100;
+    --z-header: 200;
+    --z-sidebar: 300;
+    --z-overlay: 400;
+    --z-modal: 500;
+    --z-toast: 600;
+    --z-tooltip: 700;
+
+    /* Accessibility */
+
+    --focus-ring: 0 0 0 3px rgba(45, 212, 191, 0.45);
+    --minimum-touch-target: 44px;
+
+    color-scheme: dark;
+}

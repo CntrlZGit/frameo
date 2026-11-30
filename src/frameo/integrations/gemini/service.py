@@ -721,6 +721,7 @@ class GeminiService:
         query: str,
         language: str | None = None,
         current_year: int | None = None,
+        history: list[dict[str, str]] | None = None,
     ) -> MoviePreferences:
         """Extract validated movie filters from natural language."""
 
@@ -734,6 +735,11 @@ class GeminiService:
             query=query,
             language=language,
             current_year=current_year,
+            **(
+                {"history": history}
+                if history is not None
+                else {}
+            ),
         )
 
         result, _ = self._generate_json(
@@ -1169,6 +1175,149 @@ class GeminiService:
     # 16. ASSISTANT CATALOG PREPARATION
     # ========================================================
 
+    def _prepare_similarity_catalog(
+        self,
+        query: str,
+        preferences: MoviePreferences,
+    ) -> list[dict[str, Any]] | None:
+        """Retrieve content-based candidates for similarity requests."""
+
+        import re
+        from frameo.recommendations.content_based import (
+            ContentBasedRecommender,
+        )
+
+        match = re.search(
+            r"(?:similar(?:es)?\s+(?:to|a)|"
+            r"parecid[ao]s?\s+a|"
+            r"movies\s+like|"
+            r"pel[ií]culas\s+como)\s+(.+)",
+            query,
+            flags=re.IGNORECASE,
+        )
+
+        if match is None:
+            return None
+
+        reference_title = re.split(
+            r"[,.;!?]|\s+(?:with|without|"
+            r"focusing|centr.ndote|con|sin)\s+",
+            match.group(1),
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )[0].strip(" \"'")
+
+        if not reference_title:
+            return None
+
+        # Handle leading articles in MovieLens titles.
+        search_title = re.sub(
+            r"^(?:the|a|an)\s+",
+            "",
+            reference_title,
+            flags=re.IGNORECASE,
+        ).strip()
+
+        reference_movies = self.repository.search_movies(
+            title=search_title,
+            limit=100,
+            offset=0,
+        )
+
+        def normalize_title(value: str) -> str:
+            value = re.sub(
+                r"\s*\(\d{4}\)\s*$",
+                "",
+                value,
+            ).strip().casefold()
+
+            for article in ("the", "a", "an"):
+                suffix = ", " + article
+
+                if value.endswith(suffix):
+                    value = (
+                        article
+                        + " "
+                        + value[:-len(suffix)]
+                    )
+                    break
+
+            return " ".join(value.split())
+
+        normalized_reference = normalize_title(
+            reference_title
+        )
+
+        exact_matches = [
+            movie
+            for movie in reference_movies
+            if normalize_title(movie["title"])
+            == normalized_reference
+        ]
+
+        if len(exact_matches) != 1:
+            return None
+
+        reference_movie = exact_matches[0]
+
+        recommender = ContentBasedRecommender(
+            database_path=self.database_path,
+        )
+
+        candidates = recommender.recommend(
+            movie_id=reference_movie["movie_id"],
+            limit=100,
+            min_similarity=0.1,
+            min_votes=preferences.min_votes,
+        )
+
+        # Themes are soft matching signals for similarity
+        # searches, not mandatory literal keyword matches.
+
+        filters = replace(
+            preferences,
+            title=None,
+            keywords=(),
+        )
+
+        results = []
+
+        for movie in candidates:
+
+            if movie["movie_id"] == reference_movie["movie_id"]:
+                continue
+
+            if not self._matches_preferences(movie, filters):
+                continue
+
+            year = movie.get("release_year")
+            rating = movie.get("average_rating")
+            votes = movie.get("rating_count", 0)
+
+            if filters.year_from is not None:
+                if year is None or year < filters.year_from:
+                    continue
+
+            if filters.year_to is not None:
+                if year is None or year > filters.year_to:
+                    continue
+
+            if filters.min_rating is not None:
+                if rating is None or rating < filters.min_rating:
+                    continue
+
+            if votes < filters.min_votes:
+                continue
+
+            results.append(
+                self._get_catalog_context(movie)
+            )
+
+            if len(results) >= MAX_CONTEXT_MOVIES:
+                break
+
+        return results
+
     def _prepare_assistant_catalog(
         self,
         movie_ids: list[int] | tuple[int, ...] | None,
@@ -1184,10 +1333,7 @@ class GeminiService:
 
             movies = self.search_movies_from_preferences(
                 preferences,
-                limit=min(
-                    preferences.limit,
-                    MAX_CONTEXT_MOVIES,
-                ),
+                limit=MAX_CONTEXT_MOVIES,
             )
 
         else:
@@ -1484,14 +1630,32 @@ class GeminiService:
                 query=query,
                 language=language,
                 current_year=current_year,
+                **(
+                    {"history": history}
+                    if history is not None
+                    else {}
+                ),
             )
 
         if intent in CATALOG_ASSISTANT_INTENTS:
 
-            catalog = self._prepare_assistant_catalog(
-                movie_ids=movie_ids,
-                preferences=resolved_preferences,
-            )
+            catalog = None
+
+            if (
+                intent == "recommendation"
+                and movie_ids is None
+                and resolved_preferences is not None
+            ):
+                catalog = self._prepare_similarity_catalog(
+                    query=query,
+                    preferences=resolved_preferences,
+                )
+
+            if catalog is None:
+                catalog = self._prepare_assistant_catalog(
+                    movie_ids=movie_ids,
+                    preferences=resolved_preferences,
+                )
 
         else:
 

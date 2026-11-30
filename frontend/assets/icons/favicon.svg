@@ -1,0 +1,108 @@
+
+<!-- ============================================================
+     FRAMEO — Intelligent Movie Discovery Platform
+     Developed by CntrlZ
+     ============================================================ -->
+
+<svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="64"
+    height="64"
+    viewBox="0 0 64 64"
+    role="img"
+    aria-labelledby="favicon-title"
+>
+
+    <title id="favicon-title">FRAMEO</title>
+
+    <defs>
+
+        <!-- Background gradient -->
+
+        <linearGradient
+            id="background-gradient"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+        >
+
+            <stop
+                offset="0%"
+                stop-color="#172133"
+            />
+
+            <stop
+                offset="100%"
+                stop-color="#080D17"
+            />
+
+        </linearGradient>
+
+        <!-- Brand gradient -->
+
+        <linearGradient
+            id="brand-gradient"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+        >
+
+            <stop
+                offset="0%"
+                stop-color="#2563EB"
+            />
+
+            <stop
+                offset="100%"
+                stop-color="#2DD4BF"
+            />
+
+        </linearGradient>
+
+    </defs>
+
+    <!-- Rounded background -->
+
+    <rect
+        x="1"
+        y="1"
+        width="62"
+        height="62"
+        rx="14"
+        fill="url(#background-gradient)"
+        stroke="#243044"
+        stroke-width="2"
+    />
+
+    <!-- Cinematic film emblem -->
+
+    <g
+        fill="none"
+        stroke="url(#brand-gradient)"
+        stroke-width="3.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+    >
+
+        <rect
+            x="12"
+            y="12"
+            width="40"
+            height="40"
+            rx="6"
+        />
+
+        <path
+            d="M22 12v40
+               M42 12v40
+               M12 25h10
+               M12 39h10
+               M42 25h10
+               M42 39h10"
+        />
+
+    </g>
+
+</svg>
