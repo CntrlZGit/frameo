@@ -1,4 +1,3 @@
-
 /* ============================================================
    FRAMEO — Intelligent Movie Discovery Platform
    Developed by CntrlZ
@@ -52,6 +51,11 @@ const MAX_ARTWORK_WORKERS = 2;
 
 const ARTWORK_RETRY_INTERVAL = 5000;
 
+// Match the temporary-unavailable metadata cache duration.
+const ARTWORK_FAILURE_RETRY_DELAY = 60000;
+
+const MAX_ARTWORK_ATTEMPTS = 3;
+
 const OBSERVER_ROOT_MARGIN = "100px";
 
 const SCROLL_DISTANCE_FACTOR = 0.85;
@@ -73,6 +77,9 @@ let initialized = false;
    ============================================================ */
 
 const artworkQueue = new Map();
+const artworkRetryState = new WeakMap();
+const activeArtworkCards = new WeakSet();
+const visibleArtworkCards = new WeakSet();
 
 let activeArtworkWorkers = 0;
 
@@ -166,6 +173,7 @@ function enqueueArtwork(card, signal) {
         !card.isConnected
         || signal.aborted
         || artworkQueue.has(card)
+        || activeArtworkCards.has(card)
     ) {
 
         return;
@@ -176,6 +184,8 @@ function enqueueArtwork(card, signal) {
         card,
 
         signal,
+
+        readyAt: artworkRetryState.get(card)?.readyAt ?? 0,
 
     });
 
@@ -188,51 +198,45 @@ function enqueueArtwork(card, signal) {
 
 async function executeArtworkTask(task) {
 
-    const {
-        card,
-        signal,
-    } = task;
+    const { card, signal } = task;
 
     activeArtworkWorkers += 1;
-    markArtworkAttempt(card);
+    activeArtworkCards.add(card);
+
+    const attempts = (artworkRetryState.get(card)?.attempts ?? 0) + 1;
+    let loaded = false;
+
     try {
-
-        if (
-            !signal.aborted
-            && card.isConnected
-        ) {
-
-            await loadMovieCardArtwork(
-
-                card,
-
-                {
-                    signal,
-                }
-            );
+        if (!signal.aborted && card.isConnected) {
+            loaded = await loadMovieCardArtwork(card, { signal });
         }
-
-    } catch (error) {
-
-        // Artwork is optional. The movie catalog
-        // must remain usable if enrichment fails.
-
-        if (
-            error?.name !== "AbortError"
-            && !signal.aborted
-        ) {
-
-            // Keep the local poster placeholder.
-        }
-
+    } catch {
+        // Artwork remains optional, including on request failure.
     } finally {
+        activeArtworkCards.delete(card);
+        activeArtworkWorkers = Math.max(0, activeArtworkWorkers - 1);
 
-        activeArtworkWorkers = Math.max(
+        if (!signal.aborted && card.isConnected) {
+            if (loaded || attempts >= MAX_ARTWORK_ATTEMPTS) {
+                artworkRetryState.delete(card);
+                markArtworkAttempt(card);
+            } else {
+                // A failed attempt may be temporary. Keep observing the card
+                // and retry only while it is close to the viewport.
+                artworkRetryState.set(card, {
+                    attempts,
+                    readyAt: Date.now() + ARTWORK_FAILURE_RETRY_DELAY,
+                });
 
-            0,
-
-            activeArtworkWorkers - 1
-        );
+                if (visibleArtworkCards.has(card)) {
+                    artworkQueue.set(card, {
+                        card,
+                        signal,
+                        readyAt: artworkRetryState.get(card).readyAt,
+                    });
+                }
+            }
+        }
 
         processArtworkQueue();
     }
@@ -323,8 +327,16 @@ function processArtworkQueue() {
             break;
         }
 
-        const [card, task] =
-            artworkQueue.entries().next().value;
+        const nextTask = [...artworkQueue].find(
+            ([, task]) => task.readyAt <= Date.now()
+        );
+
+        if (!nextTask) {
+            scheduleArtworkProcessing();
+            break;
+        }
+
+        const [card, task] = nextTask;
 
         artworkQueue.delete(card);
 
@@ -367,6 +379,12 @@ function observeCollectionArtwork(entry) {
 
         for (const card of entry.cards.slice(0, 4)) {
 
+            if (entry.attemptedCards.has(card)) {
+                continue;
+            }
+
+            visibleArtworkCards.add(card);
+
             enqueueArtwork(
 
                 card,
@@ -393,6 +411,8 @@ function observeCollectionArtwork(entry) {
                         continue;
                     }
 
+                    visibleArtworkCards.add(card);
+
                     enqueueArtwork(
 
                         card,
@@ -404,6 +424,7 @@ function observeCollectionArtwork(entry) {
 
                     // Prioritize cards close to the viewport.
 
+                    visibleArtworkCards.delete(card);
                     artworkQueue.delete(card);
                 }
             }
@@ -422,7 +443,9 @@ function observeCollectionArtwork(entry) {
 
     for (const card of entry.cards) {
 
-        entry.observer.observe(card);
+        if (!entry.attemptedCards.has(card)) {
+            entry.observer.observe(card);
+        }
     }
 }
 
@@ -777,6 +800,8 @@ export function destroyMovieCollection(collection) {
 
     for (const card of entry.cards) {
 
+        visibleArtworkCards.delete(card);
+        artworkRetryState.delete(card);
         artworkQueue.delete(card);
     }
 
@@ -1048,6 +1073,9 @@ function markArtworkAttempt(card) {
         if (entry?.track.contains(card)) {
 
             entry.attemptedCards.add(card);
+            visibleArtworkCards.delete(card);
+            artworkRetryState.delete(card);
+            artworkQueue.delete(card);
 
             entry.observer?.unobserve(card);
 

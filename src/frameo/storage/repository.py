@@ -185,21 +185,62 @@ class MovieRepository:
         parameters = []
         having_parameters = []
 
-        # Search by literal partial title
+               # Search by literal partial title and article variants
         if title and title.strip():
-            search_term = (
-                title.strip()
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_")
+            normalized_title = title.strip()
+
+            title_variants = [normalized_title]
+
+            articles = ("the", "a", "an")
+
+            # Convert natural titles into MovieLens title format.
+            article, separator, remaining_title = (
+                normalized_title.partition(" ")
             )
+
+            if (
+                separator
+                and article.lower() in articles
+                and remaining_title.strip()
+            ):
+                title_variants.append(
+                    f"{remaining_title.strip()}, {article}"
+                )
+
+            # Convert inverted titles into natural title format.
+            remaining_title, separator, article = (
+                normalized_title.rpartition(",")
+            )
+
+            if (
+                separator
+                and article.strip().lower() in articles
+                and remaining_title.strip()
+            ):
+                title_variants.append(
+                    f"{article.strip()} {remaining_title.strip()}"
+                )
+
+            title_conditions = []
+
+            for variant in title_variants:
+                search_term = (
+                    variant
+                    .replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_")
+                )
+
+                title_conditions.append(
+                    "m.title LIKE ? ESCAPE '\\'"
+                )
+
+                parameters.append(
+                    f"%{search_term}%"
+                )
 
             conditions.append(
-                "m.title LIKE ? ESCAPE '\\'"
-            )
-
-            parameters.append(
-                f"%{search_term}%"
+                "(" + " OR ".join(title_conditions) + ")"
             )
 
         # Filter by genre without duplicating rating rows

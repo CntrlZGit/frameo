@@ -1,4 +1,3 @@
-
 /* ============================================================
    FRAMEO — Intelligent Movie Discovery Platform
    Developed by CntrlZ
@@ -1187,13 +1186,14 @@ async function loadSimilarMovies(layout, movie, context) {
             item => item.movie_id !== movie.movie_id
         );
 
+        // Clean up old collections before registering the new one.
+        destroyMovieCollections(layout.similar);
+
         const collection = createMovieRow(movies, {
             title: "Similar movies",
             showRecommendation: true,
             signal: context.signal ?? null,
         });
-
-        destroyMovieCollections(layout.similar);
 
         replaceContent(layout.similar, collection);
 

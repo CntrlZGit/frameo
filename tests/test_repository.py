@@ -854,3 +854,86 @@ def test_repository_queries_preserve_catalog(repository):
     after = repository.get_catalog_stats()
 
     assert before == after
+
+# ============================================================
+# 13. NATURAL AND INVERTED TITLE SEARCH
+# ============================================================
+
+@pytest.mark.parametrize(
+    "stored_title, search_title",
+    [
+        ("Matrix, The", "The Matrix"),
+        ("The Matrix", "Matrix, The"),
+        ("Beautiful Mind, A", "A Beautiful Mind"),
+        ("A Beautiful Mind", "Beautiful Mind, A"),
+        ("American Tail, An", "An American Tail"),
+        ("An American Tail", "American Tail, An"),
+        ("Matrix, The", "the matrix"),
+        ("Matrix, The", "THE MATRIX"),
+        ("Matrix, The", "  The Matrix  "),
+        ("Matrix, The", "Matrix"),
+        ("Matrix, The", "Matrix, The"),
+        ("The Matrix", "The Matrix"),
+        ("100% Adventure, The", "The 100% Adventure"),
+        ("Under_score, The", "The Under_score"),
+    ],
+)
+def test_search_movies_title_variants(
+    sample_datasets,
+    tmp_path,
+    stored_title,
+    search_title,
+):
+    """Verify natural and inverted movie title matching."""
+
+    sample_datasets["movies"].loc[0, "title"] = stored_title
+
+    database_path = tmp_path / "test_title_variants.db"
+
+    load_database(
+        sample_datasets,
+        database_path,
+    )
+
+    repository = MovieRepository(database_path)
+
+    movies = repository.search_movies(
+        title=search_title,
+    )
+
+    assert len(movies) == 1
+    assert movies[0]["movie_id"] == 1
+    assert movies[0]["title"] == stored_title
+
+
+@pytest.mark.parametrize(
+    "stored_title, search_title",
+    [
+        ("100X Adventure, The", "The 100% Adventure"),
+        ("UnderXscore, The", "The Under_score"),
+        ("Matrix, The", "The Nonexistent Movie"),
+    ],
+)
+def test_search_movies_title_variants_remain_literal(
+    sample_datasets,
+    tmp_path,
+    stored_title,
+    search_title,
+):
+    """Verify that alternative titles preserve literal matching."""
+
+    sample_datasets["movies"].loc[0, "title"] = stored_title
+
+    database_path = tmp_path / "test_literal_variants.db"
+
+    load_database(
+        sample_datasets,
+        database_path,
+    )
+
+    repository = MovieRepository(database_path)
+
+    assert repository.search_movies(
+        title=search_title,
+    ) == []
+

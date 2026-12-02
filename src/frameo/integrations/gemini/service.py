@@ -1,4 +1,3 @@
-
 # ============================================================
 # FRAMEO — Intelligent Movie Discovery Platform
 # Developed by CntrlZ
@@ -75,6 +74,8 @@ DEFAULT_DATABASE_PATH = Path(
 )
 
 DEFAULT_SEARCH_PAGE_SIZE = 100
+
+DEFAULT_ASSISTANT_MIN_VOTES = 10
 
 CATALOG_ASSISTANT_INTENTS = (
     "movie_search",
@@ -722,10 +723,18 @@ class GeminiService:
         language: str | None = None,
         current_year: int | None = None,
         history: list[dict[str, str]] | None = None,
+        *,
+        default_min_votes: int = 0,
     ) -> MoviePreferences:
         """Extract validated movie filters from natural language."""
 
         self._ensure_open()
+
+        validate_integer(
+            default_min_votes,
+            "Default minimum votes",
+            minimum=0,
+        )
 
         language = self._resolve_language(
             language
@@ -757,6 +766,14 @@ class GeminiService:
                 allowed_fields=required_fields,
                 required_fields=required_fields,
             )
+
+            # Resolve only an unspecified minimum. Explicit zero and
+            # other requested thresholds must remain unchanged.
+            if result["min_votes"] is None:
+                result = {
+                    **result,
+                    "min_votes": default_min_votes,
+                }
 
             return MoviePreferences.from_dict(
                 result
@@ -1630,6 +1647,11 @@ class GeminiService:
                 query=query,
                 language=language,
                 current_year=current_year,
+                **(
+                    {"default_min_votes": DEFAULT_ASSISTANT_MIN_VOTES}
+                    if intent == "recommendation"
+                    else {}
+                ),
                 **(
                     {"history": history}
                     if history is not None

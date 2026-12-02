@@ -2093,9 +2093,11 @@ def test_preference_payload():
         SUPPORTED_SORT_OPTIONS
     )
 
-    assert payload["defaults"] == (
-        MoviePreferences().to_dict()
-    )
+    expected_defaults = MoviePreferences().to_dict()
+
+    expected_defaults["min_votes"] = None
+
+    assert payload["defaults"] == expected_defaults
 
     assert payload["rating_scale"] == {
         "minimum": 0.5,

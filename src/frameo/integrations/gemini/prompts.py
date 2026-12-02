@@ -1,4 +1,3 @@
-
 # ============================================================
 # FRAMEO — Intelligent Movie Discovery Platform
 # Developed by CntrlZ
@@ -187,6 +186,10 @@ Rules:
 9. Convert explicitly stated rating scales to the MovieLens
    scale of 0.5 to 5 when the conversion is unambiguous.
 10. Do not invent rating thresholds or minimum vote counts.
+    Set min_votes to null when no minimum vote count is
+    explicitly requested or retained from a previous user
+    request. Use 0 when the user explicitly requests no
+    minimum, and preserve any explicitly requested integer.
 11. Extract relevant thematic keywords in English.
 12. Preserve an explicit request for sorting.
 13. Use the default sorting option when unspecified.
@@ -388,6 +391,7 @@ def get_preference_response_schema() -> dict[str, Any]:
             },
             "min_votes": {
                 "type": "INTEGER",
+                "nullable": True,
                 "minimum": 0,
             },
             "keywords": {
@@ -1231,7 +1235,7 @@ def build_preference_prompt(
             "year_from": None,
             "year_to": None,
             "min_rating": None,
-            "min_votes": 0,
+            "min_votes": None,
             "keywords": [],
             "sort_by": "popularity",
             "limit": DEFAULT_RECOMMENDATION_LIMIT,

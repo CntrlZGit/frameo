@@ -993,7 +993,7 @@
     padding-right: 56px;
 }
 
-.password-toggle {
+.password-field .password-toggle {
     position: absolute;
 
     top: 50%;
@@ -1009,16 +1009,27 @@
     color: var(--color-text-muted);
 
     transform: translateY(-50%);
+
+    z-index: 2;
+    cursor: pointer;
+    pointer-events: auto;
 }
 
-.password-toggle:hover {
+.password-field .password-toggle:hover {
     color: var(--color-text-primary);
 }
 
-.password-toggle svg {
+.password-field .password-toggle:active {
+    transform: translateY(-50%);
+}
+
+.password-field .password-toggle svg {
     width: 20px;
     height: 20px;
+
+    pointer-events: none;
 }
+
 
 /* ============================================================
    USER PROFILE
