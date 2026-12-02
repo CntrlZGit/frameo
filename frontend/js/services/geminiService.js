@@ -5,6 +5,7 @@
    ============================================================ */
 
 import {
+    APP_CONFIG,
     API_CONFIG,
     API_ENDPOINTS,
 } from "../core/config.js";
@@ -14,6 +15,8 @@ import {
     apiPost,
     APIError,
 } from "../core/api.js";
+
+import { isAuthenticated } from "../core/state.js";
 
 /* ============================================================
    AI SERVICE CONFIGURATION
@@ -463,6 +466,14 @@ async function executeAIRequest(
 
     validateSignal(signal);
 
+    const requiresSession = !APP_CONFIG.isDevelopment;
+    if (requiresSession && !isAuthenticated()) {
+        throw new APIError("Please sign in to use FRAMEO AI.", {
+            status: 401,
+            code: "authentication_required",
+        });
+    }
+
     reserveRequest();
 
     try {
@@ -476,6 +487,8 @@ async function executeAIRequest(
             {
 
                 params,
+
+                authenticated: requiresSession,
 
                 timeout:
                     API_CONFIG.aiTimeout,
@@ -988,6 +1001,10 @@ export function getAIErrorMessage(error) {
         }
 
         return "The AI request limit has been reached. Please try again later.";
+    }
+
+    if (error.code === "authentication_required") {
+        return "Please sign in to use FRAMEO AI.";
     }
 
     if (
