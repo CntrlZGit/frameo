@@ -18,11 +18,13 @@ from time import monotonic
 
 from fastapi import FastAPI
 
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from frameo.api.config import APIConfig
 from frameo.api.exceptions import build_error_response
+from frameo.users.exceptions import AuthenticationError, UserStorageError
 
 
 # ============================================================
@@ -709,6 +711,8 @@ class SecurityMiddleware:
         # session tokens. User sessions are validated by the
         # user service and the corresponding REST endpoints.
 
+        browser_session_token = None
+
         if group in SENSITIVE_GROUPS:
 
             enabled = (
@@ -744,13 +748,53 @@ class SecurityMiddleware:
                 headers,
                 self.access_token,
             ):
-                await reject(
-                    401,
-                    "unauthorized",
-                    "Authentication required.",
-                    {"WWW-Authenticate": "Bearer"},
+                # Only the production web entry point opts into browser access.
+                # Standalone API applications retain shared-token protection.
+                application = scope.get("app")
+                browser_access = (
+                    self.config.is_production
+                    and getattr(
+                        getattr(application, "state", None),
+                        "browser_integration_access",
+                        False,
+                    ) is True
                 )
-                return
+
+                # Public read-only catalog artwork is quota protected.
+                movie_prefix = f"{self.config.api_prefix}/tmdb/movies/"
+                movie_id = path.removeprefix(movie_prefix).rstrip("/")
+                public_artwork = (
+                    browser_access
+                    and group == "tmdb"
+                    and method == "GET"
+                    and path.startswith(movie_prefix)
+                    and movie_id.isascii()
+                    and movie_id.isdecimal()
+                    and len(movie_id) <= 19
+                )
+
+                if not public_artwork:
+                    scheme, separator, token = headers.get(
+                        "authorization", ""
+                    ).partition(" ")
+                    if (
+                        browser_access
+                        and group == "gemini"
+                        and separator
+                        and scheme.lower() == "bearer"
+                        and token
+                        and token.isascii()
+                        and len(token) <= 512
+                    ):
+                        browser_session_token = token
+                    else:
+                        await reject(
+                            401,
+                            "unauthorized",
+                            "Authentication required.",
+                            {"WWW-Authenticate": "Bearer"},
+                        )
+                        return
 
         # ----------------------------------------------------
         # 07.03. RATE AND CONCURRENCY PROTECTION
@@ -790,6 +834,39 @@ class SecurityMiddleware:
             acquired = True
 
         try:
+            # Validate browser sessions inside existing request limits.
+            # No shared integration token is sent to the browser.
+            if browser_session_token is not None:
+                resources = getattr(
+                    scope["app"].state, "resources", None
+                )
+                if resources is None:
+                    await reject(
+                        503, "service_unavailable",
+                        "Authentication service is unavailable.",
+                    )
+                    return
+
+                def authenticate_browser_session():
+                    return resources.get_user_service().authenticate(
+                        browser_session_token
+                    )
+
+                try:
+                    await run_in_threadpool(authenticate_browser_session)
+                except AuthenticationError:
+                    await reject(
+                        401, "unauthorized",
+                        "Authentication required.",
+                        {"WWW-Authenticate": "Bearer"},
+                    )
+                    return
+                except UserStorageError:
+                    await reject(
+                        503, "service_unavailable",
+                        "Authentication service is unavailable.",
+                    )
+                    return
 
             # ------------------------------------------------
             # 07.04. ACTUAL REQUEST BODY SIZE
