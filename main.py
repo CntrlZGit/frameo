@@ -28,6 +28,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from frameo.api.app import app
 
+# Enable the browser policy only for this deployment entry point.
+app.state.browser_integration_access = True
+
 # Replace only the API metadata root in this deployment entry point.
 # All original API routes, middleware and lifespan remain intact.
 app.router.routes[:] = [
