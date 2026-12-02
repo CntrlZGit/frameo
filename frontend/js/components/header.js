@@ -199,20 +199,6 @@ function createAuthenticatedAccountControls(user) {
                     }
                 ),
 
-                createIcon(
-
-                    "chevronDown",
-
-                    {
-
-                        size: 16,
-
-                        className:
-                            "header-desktop-only",
-
-                    }
-                ),
-
             ],
 
         }

@@ -20,8 +20,8 @@ Phase 33 · Full Stack Integration — Corrections and Polish
 | Latest full regression result | 5424 passed |
 | Total recorded adjustments | 24 |
 | Active adjustments | 23 |
-| Validated adjustments | 6 |
-| Pending adjustments | 17 |
+| Validated adjustments | 19 |
+| Pending adjustments | 4 |
 | Dismissed adjustments | 1 |
 | Development cost | EUR 0.00 |
 
@@ -45,16 +45,16 @@ Avoid unnecessary changes and redundant development work.
 
 | ID | Section | Description | Status |
 |---|---|---|---|
-| ADJ-001 | Explore | Improve the horizontal spacing of the movie search input text. | Pending |
-| ADJ-002 | Register | Reduce excessive form height and improve left panel space utilization. | Pending |
-| ADJ-003 | Login | Improve the layout balance between the left panel and the login form. | Pending |
-| ADJ-004 | Favorites | Align the heart icon with the page title. | Pending |
-| ADJ-005 | Watchlist | Align the bookmark icon with the page title. | Pending |
-| ADJ-006 | Watchlist | Prevent the added date from wrapping unnecessarily beside the Remove button. | Pending |
-| ADJ-007 | Profile | Reduce excessive profile header height. | Pending |
-| ADJ-008 | Profile | Display the four statistics cards in a single row on desktop screens. | Pending |
-| ADJ-009 | Profile | Reduce excessive vertical spacing between sections. | Pending |
-| ADJ-010 | Header | Resolve the misleading user dropdown indicator that currently redirects to Profile. | Pending |
+| ADJ-001 | Explore | Improve the horizontal spacing of the movie search input text. | Validated |
+| ADJ-002 | Register | Reduce excessive form height and improve left panel space utilization. | Validated |
+| ADJ-003 | Login | Improve the layout balance between the left panel and the login form. | Validated |
+| ADJ-004 | Favorites | Align the heart icon with the page title. | Validated |
+| ADJ-005 | Watchlist | Align the bookmark icon with the page title. | Validated |
+| ADJ-006 | Watchlist | Prevent the added date from wrapping unnecessarily beside the Remove button. | Validated |
+| ADJ-007 | Profile | Reduce excessive profile header height. | Validated |
+| ADJ-008 | Profile | Display the four statistics cards in a single row on desktop screens. | Validated |
+| ADJ-009 | Profile | Reduce excessive vertical spacing between sections. | Validated |
+| ADJ-010 | Header | Resolve the misleading user dropdown indicator that currently redirects to Profile. | Validated |
 
 ### 3.2. Functional and Technical Adjustments
 
@@ -70,10 +70,10 @@ Avoid unnecessary changes and redundant development work.
 
 | ID | Section | Description | Status |
 |---|---|---|---|
-| ADJ-016 | For You | Add appropriate spacing between the statistics and the Your movie preferences panel. | Pending |
-| ADJ-017 | Footer | Correct the unintended turquoise line above the footer. | Pending |
+| ADJ-016 | For You | Add appropriate spacing between the statistics and the Your movie preferences panel. | Validated |
+| ADJ-017 | Footer | Investigate the unintended turquoise line above the footer. | Validated (not reproduced) |
 | ADJ-018 | TMDB | Investigate movies displaying fallback posters instead of available official artwork. | Validated |
-| ADJ-019 | Movie Details | Adapt the personal rating range input to the FRAMEO visual identity. | Pending |
+| ADJ-019 | Movie Details | Replace the visible rating slider with the approved interactive star selector while preserving half-star selection and keyboard access. | Validated |
 | ADJ-020 | Authentication | Resolve intermittent password visibility toggle behavior. | Validated |
 
 ### 3.4. Responsive Adjustments
@@ -148,10 +148,10 @@ development block rather than after every individual change.
 
 | Status | Count |
 |---|---:|
-| Pending | 17 |
+| Pending | 4 |
 | In Progress | 0 |
 | Implemented | 0 |
-| Validated | 6 |
+| Validated | 19 |
 | Blocked | 0 |
 | Dismissed | 1 |
 | Total | 24 |
@@ -161,9 +161,9 @@ development block rather than after every individual change.
 | Metric | Value |
 |---|---|
 | Total active adjustments | 23 |
-| Validated adjustments | 6 |
-| Remaining adjustments | 17 |
-| Completion percentage | 26.09% |
+| Validated adjustments | 19 |
+| Remaining adjustments | 4 |
+| Completion percentage | 82.61% |
 
 Dismissed adjustments are excluded from the active
 implementation completion percentage.
@@ -175,9 +175,11 @@ implementation completion percentage.
 | Adjustment register | Completed |
 | Functional corrections | Completed |
 | Functional regression testing | Passed |
-| Intermediate GitHub checkpoint | Pending |
-| Visual and interface corrections | Pending |
-| Usability improvements | Pending |
+| Intermediate GitHub checkpoint | Completed (functional block) |
+| Visual and interface corrections | Completed |
+| Usability improvements | Completed |
+| Visual regression testing | Passed (5424 tests) |
+| Visual GitHub checkpoint | Pending |
 | Responsive corrections | Pending |
 | CSS consolidation | Pending |
 | Final regression testing | Pending |
@@ -472,35 +474,74 @@ collections, and general frontend behavior.
 
 ---
 
-## 10. Next Development Block
+## 10. Visual and Usability Block — Implementation and Validation
 
-### Visual and Interface Corrections
+### 10.1. Implementation Summary
 
-The next block focuses on improving the existing FRAMEO
-interface without redesigning the application.
-
-| ID | Section | Status |
+| ID | Implementation | Validation |
 |---|---|---|
-| ADJ-001 | Explore search spacing | Pending |
-| ADJ-002 | Register layout | Pending |
-| ADJ-003 | Login layout | Pending |
-| ADJ-004 | Favorites icon alignment | Pending |
-| ADJ-005 | Watchlist icon alignment | Pending |
-| ADJ-006 | Watchlist date wrapping | Pending |
-| ADJ-007 | Profile header height | Pending |
-| ADJ-008 | Profile statistics layout | Pending |
-| ADJ-009 | Profile section spacing | Pending |
-| ADJ-010 | Header dropdown indicator | Pending |
-| ADJ-016 | For You spacing | Pending |
-| ADJ-017 | Footer turquoise line | Pending |
-| ADJ-019 | Personal rating slider | Pending |
+| ADJ-001 | Adjust Explore search input sizing and horizontal padding. | Desktop screenshot accepted. |
+| ADJ-002 | Compact the Register form and align the heading icon and guest link. | Desktop layout accepted. |
+| ADJ-003 | Improve Login layout balance and heading alignment. | Desktop layout accepted. |
+| ADJ-004 | Align the Favorites heart icon with the title. | Desktop screenshot reviewed. |
+| ADJ-005 | Align the Watchlist bookmark icon with the title. | Desktop screenshot reviewed. |
+| ADJ-006 | Keep the Watchlist added date on one line and allow the Remove action to wrap. | Desktop screenshot reviewed. |
+| ADJ-007 | Reduce Profile header height and adjust avatar sizing. | Desktop screenshot reviewed. |
+| ADJ-008 | Display four Profile statistics cards in a single desktop row. | Desktop screenshot reviewed. |
+| ADJ-009 | Reduce Profile section spacing and organize settings into two desktop columns. | Desktop screenshot reviewed. |
+| ADJ-010 | Remove the misleading account chevron while retaining the Profile link. | Home and Profile screenshots reviewed. |
+| ADJ-016 | Restore three equal-width For You statistics cards, remove spacing from the empty notice container, and restyle Edit preferences as a subtle secondary action. | Final desktop screenshot reviewed. |
+| ADJ-017 | Review footer appearance; no dedicated source change required. | Home and AI Assistant screenshots show no unintended turquoise line. Original issue not reproduced. |
+| ADJ-019 | Replace the visible slider with five rounded star buttons, direct half-star selection, a prominent rating value, and centered actions. Retain the internal range control for keyboard access. | Project owner confirmed correct operation. |
 
-CSS consolidation and responsive corrections will
-follow the visual and usability adjustments.
+### 10.2. Modified Frontend Files
+
+- `frontend/css/pages.css`
+- `frontend/js/components/header.js`
+- `frontend/js/components/rating.js`
+
+This list reflects the recorded implementation steps. The actual working-tree changes must be checked before committing.
+
+### 10.3. Full Automated Regression
+
+Command:
+
+    python -m pytest -q
+
+Result reported after the visual block:
+
+    5424 passed
+
+No test failures were reported. The automated test count remains unchanged from the functional checkpoint. All thirteen visual and usability adjustments are validated within their recorded scopes.
+
+### 10.4. Outstanding Final Manual Checks
+
+- Verify responsive layouts, including authentication, library, Profile, For You, and the personal rating component.
+- Verify keyboard navigation and visible focus for the rating selector, as well as Profile settings navigation order.
+- Verify the Edit preferences link and account Profile navigation.
+- Verify browser-level session invalidation after logout.
+- Verify artwork loading across movie collections within the existing request budgets; some For You posters were still placeholders during an earlier visual review.
+- Recheck footer appearance; reopen ADJ-017 if the anomaly recurs.
+
+The automated regression does not replace these manual checks. The visual checkpoint is pending until the documentation and source changes are committed and pushed.
 
 ---
 
-## 11. Completion Criteria
+## 11. Next Development Block
+
+### Responsive Corrections
+
+| ID | Section | Status |
+|---|---|---|
+| ADJ-021 | Mobile global search input clipping | Pending |
+| ADJ-022 | Mobile Explore pagination | Pending |
+| ADJ-023 | Mobile Movie Details action buttons | Pending |
+
+After responsive validation, complete ADJ-015 (CSS consolidation), perform final automated and manual regression testing, and create the final Phase 33 GitHub checkpoint.
+
+---
+
+## 12. Completion Criteria
 
 Phase 33 will be considered complete when:
 

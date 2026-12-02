@@ -1,4 +1,3 @@
-
 /* ============================================================
    FRAMEO — Intelligent Movie Discovery Platform
    Developed by CntrlZ
@@ -290,6 +289,11 @@ function renderRatingInput(entry) {
             )
         );
 
+        button.classList.toggle(
+            "is-selected",
+            (displayedRating ?? 0) >= starIndex - 0.5
+        );
+
         button.disabled =
             entry.disabled;
     }
@@ -476,7 +480,7 @@ function createInteractiveStar(
 
             selectRating(entry, rating);
 
-            entry.range.focus();
+            entry.range.focus({ preventScroll: true });
         }
     );
 
@@ -497,6 +501,8 @@ function createRatingRange(
         "input",
 
         {
+
+            className: "rating-keyboard-control sr-only",
 
             attributes: {
 
@@ -678,6 +684,8 @@ export function createRatingInput({
         "div",
 
         {
+
+            className: "rating-input",
 
             attributes: {
 
