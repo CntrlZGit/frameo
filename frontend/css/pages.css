@@ -1032,7 +1032,6 @@
     pointer-events: none;
 }
 
-
 /* ============================================================
    USER PROFILE
    ============================================================ */
@@ -2420,12 +2419,6 @@
     box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.08);
 }
 
-.assistant-composer-input-row {
-    display: flex;
-    align-items: stretch;
-    gap: 12px;
-}
-
 .assistant-composer-send {
     flex-shrink: 0;
     align-self: flex-end;
@@ -2496,10 +2489,6 @@
 
     white-space: nowrap;
     box-sizing: border-box;
-}
-
-.assistant-page .chat-typing[hidden] {
-    display: none !important;
 }
 
 .assistant-page .chat-typing > * {
@@ -2579,10 +2568,6 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-}
-
-.assistant-page .chat-typing[hidden] {
-    display: none !important;
 }
 
 @media (max-width: 640px) {
@@ -3004,6 +2989,7 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
 }
+
 /* ============================================================
    MOVIE DETAILS — CINEMATIC RATING
    Developed by CntrlZ
@@ -3176,7 +3162,33 @@
         width: 26px;
         height: 26px;
     }
+
+    /* Mobile trailer action */
+
+    .movie-details-hero
+        .movie-details-actions + div:has(> a.btn-outline) {
+
+        width: 100%;
+        min-width: 0;
+    }
+
+    .movie-details-hero
+        .movie-details-actions + div > a.btn-outline {
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        min-height: 44px;
+
+        gap: var(--space-2);
+
+        box-sizing: border-box;
+    }
 }
+
 /* ============================================================
    EXPLORE — MOBILE PAGINATION
    ============================================================ */
@@ -3222,34 +3234,5 @@
 
         font-size: var(--font-size-xs);
         white-space: nowrap;
-    }
-}
-/* ============================================================
-   MOVIE DETAILS — MOBILE TRAILER BUTTON
-   ============================================================ */
-
-@media (max-width: 640px) {
-
-    .movie-details-hero
-        .movie-details-actions + div:has(> a.btn-outline) {
-
-        width: 100%;
-        min-width: 0;
-    }
-
-    .movie-details-hero
-        .movie-details-actions + div > a.btn-outline {
-
-        display: flex;
-
-        align-items: center;
-        justify-content: center;
-
-        width: 100%;
-        min-height: 44px;
-
-        gap: var(--space-2);
-
-        box-sizing: border-box;
     }
 }

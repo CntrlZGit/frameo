@@ -1,8 +1,8 @@
-# FRAMEO — Pending Adjustments
+﻿# FRAMEO â€” Pending Adjustments
 
 **Developed by CntrlZ**
 
-Phase 33 · Full Stack Integration — Corrections and Polish
+Phase 33 Â· Full Stack Integration â€” Corrections and Polish
 
 ---
 
@@ -20,8 +20,8 @@ Phase 33 · Full Stack Integration — Corrections and Polish
 | Latest full regression result | 5424 passed |
 | Total recorded adjustments | 24 |
 | Active adjustments | 23 |
-| Validated adjustments | 22 |
-| Pending adjustments | 1 |
+| Validated adjustments | 23 |
+| Pending adjustments | 0 |
 | Dismissed adjustments | 1 |
 | Development cost | EUR 0.00 |
 
@@ -64,7 +64,7 @@ Avoid unnecessary changes and redundant development work.
 | ADJ-012 | FRAMEO AI | Improve the default minimum vote threshold when the user does not specify one. | Validated |
 | ADJ-013 | FRAMEO AI | Add dedicated automated tests for the new assistant functionality. | Validated |
 | ADJ-014 | Authentication | Verify effective session token invalidation after logout. | Validated |
-| ADJ-015 | CSS | Consolidate accumulated CSS corrections while preserving the validated design. | Pending |
+| ADJ-015 | CSS | Consolidate accumulated CSS corrections while preserving the validated design. | Validated within technical scope |
 
 ### 3.3. Additional Validation Adjustments
 
@@ -148,10 +148,10 @@ development block rather than after every individual change.
 
 | Status | Count |
 |---|---:|
-| Pending | 1 |
+| Pending | 0 |
 | In Progress | 0 |
 | Implemented | 0 |
-| Validated | 22 |
+| Validated | 23 |
 | Blocked | 0 |
 | Dismissed | 1 |
 | Total | 24 |
@@ -161,9 +161,9 @@ development block rather than after every individual change.
 | Metric | Value |
 |---|---|
 | Total active adjustments | 23 |
-| Validated adjustments | 22 |
-| Remaining adjustments | 1 |
-| Completion percentage | 95.65% |
+| Validated adjustments | 23 |
+| Remaining adjustments | 0 |
+| Completion percentage | 100% |
 
 Dismissed adjustments are excluded from the active
 implementation completion percentage.
@@ -182,16 +182,16 @@ implementation completion percentage.
 | Visual GitHub checkpoint | Completed (main synchronized) |
 | Responsive corrections | Completed |
 | Responsive regression testing | Passed (5424 tests) |
-| Responsive GitHub checkpoint | Pending |
-| CSS consolidation | Pending |
-| Final regression testing | Pending |
+| Responsive GitHub checkpoint | Completed |
+| CSS consolidation | Completed |
+| Final regression testing | Passed within recorded scope |
 | Final GitHub checkpoint | Pending |
 
 ---
 
 ## 8. Implementation and Validation History
 
-### 8.1. ADJ-011 — Natural and Inverted Title Search
+### 8.1. ADJ-011 â€” Natural and Inverted Title Search
 
 **Status:** Validated
 
@@ -233,7 +233,7 @@ title representation.
 
 ---
 
-### 8.2. ADJ-012 — FRAMEO AI Minimum Vote Threshold
+### 8.2. ADJ-012 â€” FRAMEO AI Minimum Vote Threshold
 
 **Status:** Validated
 
@@ -274,7 +274,7 @@ during those live queries were not visually verified.
 
 ---
 
-### 8.3. ADJ-013 — Dedicated Assistant Tests
+### 8.3. ADJ-013 â€” Dedicated Assistant Tests
 
 **Status:** Validated
 
@@ -311,7 +311,7 @@ independently measured.
 
 ---
 
-### 8.4. ADJ-014 — Session Token Invalidation
+### 8.4. ADJ-014 â€” Session Token Invalidation
 
 **Status:** Validated
 
@@ -338,7 +338,7 @@ the final manual regression checklist.
 
 ---
 
-### 8.5. ADJ-018 — TMDB Poster Recovery
+### 8.5. ADJ-018 â€” TMDB Poster Recovery
 
 **Status:** Validated
 
@@ -398,7 +398,7 @@ manual regression checklist.
 
 ---
 
-### 8.6. ADJ-020 — Password Visibility Controls
+### 8.6. ADJ-020 â€” Password Visibility Controls
 
 **Status:** Validated
 
@@ -476,7 +476,7 @@ collections, and general frontend behavior.
 
 ---
 
-## 10. Visual and Usability Block — Implementation and Validation
+## 10. Visual and Usability Block â€” Implementation and Validation
 
 ### 10.1. Implementation Summary
 
@@ -529,9 +529,9 @@ The automated regression does not replace these manual checks. The visual checkp
 
 ---
 
-## 11. Responsive Block — Implementation and Validation
+## 11. Responsive Block â€” Implementation and Validation
 
-### 11.1. ADJ-021 — Mobile Global Search
+### 11.1. ADJ-021 â€” Mobile Global Search
 
 **Status:** Validated
 
@@ -544,7 +544,7 @@ Modified file: `frontend/css/layout.css`.
 
 Validation: guest layout reviewed at 320, 390, and 430 px; authenticated layout reviewed at 390 px. Long search titles were visible within the available space. Wider authenticated coverage remains part of final responsive regression.
 
-### 11.2. ADJ-017 — Footer Focus Indicator (Reopened)
+### 11.2. ADJ-017 â€” Footer Focus Indicator (Reopened)
 
 **Status:** Validated
 
@@ -558,7 +558,7 @@ Modified file: `frontend/css/layout.css`.
 
 The project owner confirmed that the remaining line is gray and less prominent. The original turquoise appearance is no longer reported. Keyboard focus visibility and contrast remain subject to final accessibility validation.
 
-### 11.3. ADJ-022 — Mobile Explore Pagination
+### 11.3. ADJ-022 â€” Mobile Explore Pagination
 
 **Status:** Validated
 
@@ -571,7 +571,7 @@ Modified file: `frontend/css/pages.css`.
 
 The project owner confirmed correct alignment at 320 and 390 px, forward and backward navigation, and no horizontal overflow.
 
-### 11.4. ADJ-023 — Mobile Movie Details Actions
+### 11.4. ADJ-023 â€” Mobile Movie Details Actions
 
 **Status:** Validated
 
@@ -595,36 +595,216 @@ Result reported after the responsive block:
 
 All three responsive adjustments and the reopened footer adjustment are validated within their recorded scopes. Later visual checks were confirmed by the project owner in text because the attachment limit was reached; they were not independently reviewed through new screenshots.
 
-Expected source changes: `frontend/css/layout.css` and `frontend/css/pages.css`. The documentation update is also included. The responsive checkpoint remains pending until Git status, commit, and push are confirmed.
+Expected source changes: `frontend/css/layout.css` and `frontend/css/pages.css`. The documentation update is also included. The responsive checkpoint was committed and pushed. The project owner confirmed that main was synchronized with origin/main.
 
 ---
 
-## 12. Next Development Block
+## 12. CSS Consolidation
 
-### ADJ-015 — CSS Consolidation
+### 12.1. ADJ-015
 
-The only remaining active adjustment is CSS consolidation. Review the current stylesheets, integrate accumulated corrections into appropriate sections, and remove redundant declarations only where cascade behavior can be preserved.
+**Status:** Validated within technical scope.
 
-Do not redesign the application or introduce unrelated refactoring. Verify the resulting layout and functionality through final automated and manual regression testing, including the outstanding checks in Section 10.4. Then create the final Phase 33 GitHub checkpoint.
+Modified files:
+
+- `frontend/css/components.css`
+- `frontend/css/layout.css`
+- `frontend/css/pages.css`
+
+Accumulated CSS corrections were integrated into
+their corresponding stylesheet sections.
+
+Redundant declarations were removed and compatible
+responsive rules were consolidated.
+
+No application redesign, JavaScript modifications,
+backend changes, or new features were introduced.
+
+### 12.2. Consolidation Metrics
+
+| Metric | Before | After |
+|---|---:|---:|
+| Total CSS lines | 6104 | 6066 |
+| Components stylesheet | 1431 | 1423 |
+| Layout stylesheet | 872 | 859 |
+| Pages stylesheet | 3255 | 3238 |
+
+Total reduction: 38 lines.
+
+The base and variables stylesheets remain unchanged.
+
+### 12.3. Validation
+
+- CSS source changes reviewed.
+- Git blob hashes checked against the reconstructed changes.
+- Git whitespace validation passed.
+- Full automated regression: 5424 passed.
+- No new failures reported.
+
+Computed-style equivalence and exhaustive visual
+equivalence were not independently verified in a
+running browser.
 
 ---
 
-## 13. Completion Criteria
+## 13. Final Integration Audit
 
-Phase 33 will be considered complete when:
+### 13.1. V01 - Technical Integrity
 
-- All active adjustments have been resolved and validated.
-- Existing application functionality remains operational.
-- Automated regression tests pass.
-- Manual interface validation is complete.
-- Responsive corrections have been verified.
-- CSS corrections have been consolidated.
-- No unresolved critical regressions remain.
-- The resulting project state is committed and pushed
-  to GitHub.
+- Git repository integrity checked.
+- Python compilation checks passed.
+- Dependency consistency checks passed.
+- Syntax review completed for 37 JavaScript files.
+- Git whitespace validation passed.
+
+The JavaScript syntax review does not constitute
+complete ES module execution or import validation.
+
+### 13.2. V02 - Authentication and Security
+
+- Authentication and session management reviewed.
+- Targeted automated regression: 107 passed.
+- Logout and protected-route behavior confirmed.
+- Browser back navigation after logout verified
+  by the project owner.
+
+Direct replay of a revoked session token against
+the running backend was not independently performed.
+
+### 13.3. V03 - Catalog and Personal Library
+
+- Catalog and search services reviewed.
+- Pagination and filtering reviewed.
+- Duplicate-action protection reviewed.
+- Session consistency mechanisms reviewed.
+- Targeted automated regression: 1130 passed.
+
+The project owner confirmed all nine browser-level
+persistence checks, including Favorites, Watchlist,
+personal ratings, page reloads, session changes,
+and removal of saved movies.
+
+### 13.4. V04 - AI, Recommendations, and TMDB
+
+- Gemini request management reviewed.
+- Recommendation validation reviewed.
+- Personalization mechanisms reviewed.
+- TMDB caching and request limits reviewed.
+- Artwork recovery mechanisms reviewed.
+- External service error handling reviewed.
+- Targeted automated regression: 4416 passed.
+
+Previous successful integration checks are retained
+as evidence.
+
+A new comprehensive live-provider regression was
+not performed during the final audit.
+
+### 13.5. V05 - Responsive Design and Accessibility
+
+- Responsive stylesheet rules reviewed.
+- Navigation accessibility mechanisms reviewed.
+- Accessible dialog controls reviewed.
+- Reduced-motion support reviewed.
+- Keyboard rating controls reviewed.
+- Previous mobile search validation retained.
+- Previous mobile pagination validation retained.
+- Previous mobile movie action validation retained.
+
+Exhaustive responsive rendering, effective focus
+contrast, keyboard navigation order, and final CSS
+visual equivalence were not independently verified.
 
 ---
 
-**FRAMEO — Your next favorite movie.**
+## 14. Final Regression Results
+
+| Validation | Passed tests |
+|---|---:|
+| Full automated regression | 5424 |
+| Authentication and security | 107 |
+| Catalog and personal library | 1130 |
+| AI, recommendations, and TMDB | 4416 |
+
+The targeted test selections overlap with the full
+automated suite and must not be added together.
+
+No new automated test failures were reported.
+
+---
+
+## 15. Final Adjustment Summary
+
+| Category | Completed | Total |
+|---|---:|---:|
+| Functional | 6 | 6 |
+| Visual and usability | 13 | 13 |
+| Responsive | 3 | 3 |
+| CSS consolidation | 1 | 1 |
+| Active adjustments | 23 | 23 |
+
+ADJ-024 remains dismissed.
+
+All active adjustments have been implemented or
+resolved within their documented validation scopes.
+
+Development cost: EUR 0.00.
+
+---
+
+## 16. Remaining Verification
+
+The following limitations remain documented:
+
+- Comprehensive live-provider integration regression.
+- Artwork availability across all movie collections.
+- Independent replay of revoked session tokens.
+- Complete keyboard navigation and focus contrast checks.
+- Exhaustive responsive and computed-style verification.
+- Complete JavaScript module execution validation.
+
+These limitations are not confirmed defects.
+
+They must not be represented as successfully executed
+tests or as proof of unrestricted production readiness.
+
+---
+
+## 17. Phase 33 Checkpoint
+
+Phase 33 implementation is complete within the
+documented scope.
+
+The final technical audit and automated regression
+have been recorded together with their limitations.
+
+The original comprehensive browser validation
+criterion has not been fully satisfied.
+
+The final GitHub checkpoint remains pending until
+the corresponding commit and push are confirmed.
+
+Remaining runtime verification should be carried
+forward into the deployment validation process.
+
+---
+
+## 18. Next Development Phase
+
+Phase 34 - Deployment
+
+Objectives:
+
+- Prepare the deployment environment.
+- Review production configuration.
+- Preserve credential confidentiality.
+- Maintain external provider request limits.
+- Complete outstanding runtime verification.
+- Validate the deployed application.
+- Preserve the zero-cost development strategy.
+
+---
+
+**FRAMEO - Your next favorite movie.**
 
 Developed by CntrlZ

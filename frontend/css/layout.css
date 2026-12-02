@@ -725,11 +725,29 @@
     }
 
     .app-header {
-        gap: var(--space-3);
+        flex-wrap: wrap;
+        gap: var(--space-2);
 
         padding:
             var(--space-2)
             var(--content-padding);
+    }
+
+    .app-header:has(.header-right .btn-primary)
+        .header-right {
+
+        order: -1;
+        width: 100%;
+
+        justify-content: flex-end;
+    }
+
+    .app-header:has(.header-right .btn-primary)
+        .header-left {
+
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
     }
 
     .header-left,
@@ -740,7 +758,17 @@
     .header-search {
         gap: var(--space-2);
 
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+
         padding-inline: var(--space-3);
+    }
+
+    .header-search-input {
+        flex: 1 1 0;
+        width: 0;
+        min-width: 0;
     }
 
     .header-account {
@@ -822,51 +850,10 @@
     font-weight: var(--font-weight-normal);
 }
 /* ============================================================
-   MOBILE HEADER — GLOBAL SEARCH
-   ============================================================ */
-
-@media (max-width: 640px) {
-
-    .app-header {
-        flex-wrap: wrap;
-        gap: var(--space-2);
-    }
-
-    .app-header:has(.header-right .btn-primary)
-        .header-right {
-
-        order: -1;
-        width: 100%;
-
-        justify-content: flex-end;
-    }
-
-    .app-header:has(.header-right .btn-primary)
-        .header-left {
-
-        flex: 1 1 100%;
-        width: 100%;
-        min-width: 0;
-    }
-
-    .header-search {
-        width: 100%;
-        max-width: none;
-        min-width: 0;
-    }
-
-    .header-search-input {
-        flex: 1 1 0;
-        width: 0;
-        min-width: 0;
-    }
-}
-/* ============================================================
    MAIN CONTENT — ACCESSIBLE FOCUS INDICATOR
    ============================================================ */
 
 main.app-main:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-border);
     outline-offset: -2px;
-    outline-color: var(--color-border);
 }
