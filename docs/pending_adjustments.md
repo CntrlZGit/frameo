@@ -20,8 +20,8 @@ Phase 33 · Full Stack Integration — Corrections and Polish
 | Latest full regression result | 5424 passed |
 | Total recorded adjustments | 24 |
 | Active adjustments | 23 |
-| Validated adjustments | 19 |
-| Pending adjustments | 4 |
+| Validated adjustments | 22 |
+| Pending adjustments | 1 |
 | Dismissed adjustments | 1 |
 | Development cost | EUR 0.00 |
 
@@ -71,7 +71,7 @@ Avoid unnecessary changes and redundant development work.
 | ID | Section | Description | Status |
 |---|---|---|---|
 | ADJ-016 | For You | Add appropriate spacing between the statistics and the Your movie preferences panel. | Validated |
-| ADJ-017 | Footer | Investigate the unintended turquoise line above the footer. | Validated (not reproduced) |
+| ADJ-017 | Footer | Correct the unintended turquoise line above the footer while retaining a main-content focus indicator. | Validated |
 | ADJ-018 | TMDB | Investigate movies displaying fallback posters instead of available official artwork. | Validated |
 | ADJ-019 | Movie Details | Replace the visible rating slider with the approved interactive star selector while preserving half-star selection and keyboard access. | Validated |
 | ADJ-020 | Authentication | Resolve intermittent password visibility toggle behavior. | Validated |
@@ -80,9 +80,9 @@ Avoid unnecessary changes and redundant development work.
 
 | ID | Section | Description | Status |
 |---|---|---|---|
-| ADJ-021 | Global Search | Prevent search input text clipping on mobile devices. | Pending |
-| ADJ-022 | Explore | Improve mobile pagination and prevent the Next button from appearing alone on a second row. | Pending |
-| ADJ-023 | Movie Details | Improve mobile layout consistency for Favorites, Watchlist, and Watch Trailer buttons. | Pending |
+| ADJ-021 | Global Search | Prevent search input text clipping on mobile devices. | Validated |
+| ADJ-022 | Explore | Improve mobile pagination and prevent the Next button from appearing alone on a second row. | Validated |
+| ADJ-023 | Movie Details | Improve mobile layout consistency for Favorites, Watchlist, and Watch Trailer buttons. | Validated |
 
 ### 3.5. Dismissed Adjustments
 
@@ -148,10 +148,10 @@ development block rather than after every individual change.
 
 | Status | Count |
 |---|---:|
-| Pending | 4 |
+| Pending | 1 |
 | In Progress | 0 |
 | Implemented | 0 |
-| Validated | 19 |
+| Validated | 22 |
 | Blocked | 0 |
 | Dismissed | 1 |
 | Total | 24 |
@@ -161,9 +161,9 @@ development block rather than after every individual change.
 | Metric | Value |
 |---|---|
 | Total active adjustments | 23 |
-| Validated adjustments | 19 |
-| Remaining adjustments | 4 |
-| Completion percentage | 82.61% |
+| Validated adjustments | 22 |
+| Remaining adjustments | 1 |
+| Completion percentage | 95.65% |
 
 Dismissed adjustments are excluded from the active
 implementation completion percentage.
@@ -179,8 +179,10 @@ implementation completion percentage.
 | Visual and interface corrections | Completed |
 | Usability improvements | Completed |
 | Visual regression testing | Passed (5424 tests) |
-| Visual GitHub checkpoint | Pending |
-| Responsive corrections | Pending |
+| Visual GitHub checkpoint | Completed (main synchronized) |
+| Responsive corrections | Completed |
+| Responsive regression testing | Passed (5424 tests) |
+| Responsive GitHub checkpoint | Pending |
 | CSS consolidation | Pending |
 | Final regression testing | Pending |
 | Final GitHub checkpoint | Pending |
@@ -500,7 +502,7 @@ collections, and general frontend behavior.
 - `frontend/js/components/header.js`
 - `frontend/js/components/rating.js`
 
-This list reflects the recorded implementation steps. The actual working-tree changes must be checked before committing.
+The working-tree file list was confirmed before the visual checkpoint was committed and pushed.
 
 ### 10.3. Full Automated Regression
 
@@ -521,27 +523,93 @@ No test failures were reported. The automated test count remains unchanged from 
 - Verify the Edit preferences link and account Profile navigation.
 - Verify browser-level session invalidation after logout.
 - Verify artwork loading across movie collections within the existing request budgets; some For You posters were still placeholders during an earlier visual review.
-- Recheck footer appearance; reopen ADJ-017 if the anomaly recurs.
+- Recheck footer appearance and verify that the main-content focus indicator remains sufficiently visible during keyboard navigation (ADJ-017).
 
-The automated regression does not replace these manual checks. The visual checkpoint is pending until the documentation and source changes are committed and pushed.
-
----
-
-## 11. Next Development Block
-
-### Responsive Corrections
-
-| ID | Section | Status |
-|---|---|---|
-| ADJ-021 | Mobile global search input clipping | Pending |
-| ADJ-022 | Mobile Explore pagination | Pending |
-| ADJ-023 | Mobile Movie Details action buttons | Pending |
-
-After responsive validation, complete ADJ-015 (CSS consolidation), perform final automated and manual regression testing, and create the final Phase 33 GitHub checkpoint.
+The automated regression does not replace these manual checks. The visual checkpoint was committed and pushed; the project owner confirmed that main was synchronized with origin/main and the working tree was clean.
 
 ---
 
-## 12. Completion Criteria
+## 11. Responsive Block — Implementation and Validation
+
+### 11.1. ADJ-021 — Mobile Global Search
+
+**Status:** Validated
+
+Modified file: `frontend/css/layout.css`.
+
+- Allow the mobile header to wrap at widths up to 640 px.
+- Give guest account controls and the search area separate rows.
+- Allow the search input to shrink within its available space.
+- Preserve the existing desktop header layout.
+
+Validation: guest layout reviewed at 320, 390, and 430 px; authenticated layout reviewed at 390 px. Long search titles were visible within the available space. Wider authenticated coverage remains part of final responsive regression.
+
+### 11.2. ADJ-017 — Footer Focus Indicator (Reopened)
+
+**Status:** Validated
+
+The turquoise line recurred during mobile Explore validation, including with an authenticated session. A controlled browser-console test reproduced the visual effect by applying an accent-colored outline to the main element. This supports the main-content focus-outline explanation; the exact original focus transition was not independently confirmed.
+
+Modified file: `frontend/css/layout.css`.
+
+- Scope the focus-visible correction to `main.app-main`.
+- Move the outline inside the main container and use the border color.
+- Preserve the global focus rules for interactive controls.
+
+The project owner confirmed that the remaining line is gray and less prominent. The original turquoise appearance is no longer reported. Keyboard focus visibility and contrast remain subject to final accessibility validation.
+
+### 11.3. ADJ-022 — Mobile Explore Pagination
+
+**Status:** Validated
+
+Modified file: `frontend/css/pages.css`.
+
+- Use a three-column grid for Explore pagination at widths up to 640 px.
+- Allow the central pagination information to wrap within its column.
+- Keep Previous and Next aligned and preserve minimum 44 px button dimensions.
+- Preserve existing JavaScript pagination behavior.
+
+The project owner confirmed correct alignment at 320 and 390 px, forward and backward navigation, and no horizontal overflow.
+
+### 11.4. ADJ-023 — Mobile Movie Details Actions
+
+**Status:** Validated
+
+Modified file: `frontend/css/pages.css`.
+
+- Expand the separate trailer container and its link to the available width on mobile.
+- Center trailer content and preserve a minimum 44 px button height.
+- Preserve the existing Favorites and Watchlist sizing, button colors, and desktop layout.
+
+The project owner confirmed correct layout at 320, 390, and 430 px, working actions, and unchanged desktop presentation.
+
+### 11.5. Responsive Regression and Checkpoint
+
+Command:
+
+    python -m pytest -q
+
+Result reported after the responsive block:
+
+    5424 passed
+
+All three responsive adjustments and the reopened footer adjustment are validated within their recorded scopes. Later visual checks were confirmed by the project owner in text because the attachment limit was reached; they were not independently reviewed through new screenshots.
+
+Expected source changes: `frontend/css/layout.css` and `frontend/css/pages.css`. The documentation update is also included. The responsive checkpoint remains pending until Git status, commit, and push are confirmed.
+
+---
+
+## 12. Next Development Block
+
+### ADJ-015 — CSS Consolidation
+
+The only remaining active adjustment is CSS consolidation. Review the current stylesheets, integrate accumulated corrections into appropriate sections, and remove redundant declarations only where cascade behavior can be preserved.
+
+Do not redesign the application or introduce unrelated refactoring. Verify the resulting layout and functionality through final automated and manual regression testing, including the outstanding checks in Section 10.4. Then create the final Phase 33 GitHub checkpoint.
+
+---
+
+## 13. Completion Criteria
 
 Phase 33 will be considered complete when:
 

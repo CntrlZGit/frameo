@@ -3177,3 +3177,79 @@
         height: 26px;
     }
 }
+/* ============================================================
+   EXPLORE — MOBILE PAGINATION
+   ============================================================ */
+
+@media (max-width: 640px) {
+
+    .page-container:has(.explore-results-header) .pagination {
+        display: grid;
+
+        grid-template-columns: auto minmax(0, 1fr) auto;
+
+        align-items: center;
+
+        gap: var(--space-2);
+
+        width: 100%;
+        min-width: 0;
+    }
+
+    .page-container:has(.explore-results-header) .pagination-info {
+        display: flex;
+
+        flex-wrap: wrap;
+        justify-content: center;
+
+        gap: 4px;
+        padding: 0;
+
+        min-width: 0;
+
+        font-size: var(--font-size-xs);
+        text-align: center;
+        line-height: 1.4;
+    }
+
+    .page-container:has(.explore-results-header) .pagination button {
+        min-width: 44px;
+        min-height: 44px;
+
+        padding-inline: var(--space-2);
+
+        gap: 4px;
+
+        font-size: var(--font-size-xs);
+        white-space: nowrap;
+    }
+}
+/* ============================================================
+   MOVIE DETAILS — MOBILE TRAILER BUTTON
+   ============================================================ */
+
+@media (max-width: 640px) {
+
+    .movie-details-hero
+        .movie-details-actions + div:has(> a.btn-outline) {
+
+        width: 100%;
+        min-width: 0;
+    }
+
+    .movie-details-hero
+        .movie-details-actions + div > a.btn-outline {
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        min-height: 44px;
+
+        gap: var(--space-2);
+
+        box-sizing: border-box;
+    }
+}
