@@ -60,6 +60,7 @@ function createInitialState() {
 
         assistant: {
             messages: [],
+            resultMovies: [],
             isLoading: false,
         },
 
@@ -312,6 +313,7 @@ export function setSession(session) {
 
         assistant: {
             messages: [],
+            resultMovies: [],
             isLoading: false,
         },
     };
@@ -354,6 +356,7 @@ export function clearSession() {
 
         assistant: {
             messages: [],
+            resultMovies: [],
             isLoading: false,
         },
     };
@@ -773,9 +776,11 @@ export function addAssistantMessage(message) {
         entry,
     ].slice(-50);
 
-    updateSection("assistant", {
-        messages,
-    });
+    const update = { messages };
+    if (message.role === "assistant" && Array.isArray(message.resultMovies)) {
+        update.resultMovies = clone(message.resultMovies.slice(0, 8));
+    }
+    updateSection("assistant", update);
 }
 
 export function setAssistantLoading(isLoading) {
@@ -789,6 +794,7 @@ export function clearAssistantHistory() {
 
     updateSection("assistant", {
         messages: [],
+        resultMovies: [],
         isLoading: false,
     });
 }
