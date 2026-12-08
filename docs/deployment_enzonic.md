@@ -43,7 +43,7 @@ These are basic sequential end-to-end HTTP measurements, not concurrent load tes
 
 ## Pending release work
 
-Commit 1e5e16b adds an explicit client-side validation warning for overlapping preferred/excluded genres and other local preference validation errors. The user confirmed that saving non-overlapping selections succeeds. The warning improvement has not yet been deployed or validated in a real browser; include it in the next controlled release and verify the actual loaded module revision. The deployed checkpoint remains 52fe22f for the code changes discussed above. Do not claim that later branch commits are live.
+Commit 1e5e16b adds an explicit client-side validation warning for overlapping preferred/excluded genres and other local preference validation errors. The user confirmed that saving non-overlapping selections succeeds. The warning improvement was deployed and its profile.js hash was verified against the local deployment copy on 2026-12-08. The new frontend revision is 977b7889e812b9c7. The warning itself has not yet been explicitly exercised in a real browser. The prior 5,430-test result applies to checkpoint 52fe22f; it is not a new test run on the subsequent profile.js change. Documentation-only commits do not require a server update.
 
 Before wider portfolio publication, verify dataset redistribution/use conditions, review the public-facing documentation and free-tier provider limits, and obtain explicit authorization for any merge or publication action outside the deployment branch.
 
@@ -51,4 +51,4 @@ Before wider portfolio publication, verify dataset redistribution/use conditions
 
 Keep the server running for public availability; the local development PC can be off. Check the hosting panel and renew uptime as required by the free plan. Monitor resource usage and provider quotas. Back up persistent user data securely before any destructive deployment operation; never publish backups or secrets. If rollback is needed, restore the last validated application files and restart without replacing persistent databases.
 
-Phase 34 core deployment and basic validation are complete as of this record. The undeployed validation-message improvement and broader release checks remain tracked for the next phase.
+Phase 34 core deployment and basic validation are complete as of this record. The deployed validation-message improvement is hash-verified; its browser behavior and broader release checks remain tracked for the next phase.
