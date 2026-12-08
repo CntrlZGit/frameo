@@ -1,10 +1,18 @@
-# FRAMEO — Intelligent Movie Discovery Platform
+<div align="center">
 
-**Full-stack engineering · Data analytics · Recommender systems · Generative AI**
+<img src="portfolio-card.svg" width="100%" alt="FRAMEO — Intelligent Movie Discovery Platform. Developed by CntrlZ. 9,742 movies, 100,836 historical ratings, 5,430 Python tests passed at the validated checkpoint, and five recommendation approaches."/>
 
-Developed by **CntrlZ** | v0.1.0
+<br>
 
-[Explore the live demo](https://frameo.enzonic.dev/?v=977b7889e812b9c7) · [Technical overview](../README.md) · [Deployment guide](deployment_enzonic.md)
+<a href="https://frameo.enzonic.dev/?v=977b7889e812b9c7"><img src="https://img.shields.io/badge/LIVE_DEMO-2563EB?style=for-the-badge" alt="Live demo"/></a>
+<a href="../README.md"><img src="https://img.shields.io/badge/REPOSITORY-334155?style=for-the-badge" alt="Repository overview"/></a>
+<a href="deployment_enzonic.md"><img src="https://img.shields.io/badge/DOCUMENTATION-334155?style=for-the-badge" alt="Deployment documentation"/></a>
+
+<br><br>
+
+</div>
+
+---
 
 ## Project overview
 
