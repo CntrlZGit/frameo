@@ -997,6 +997,8 @@ function registerPageEvents(layout, context) {
             setRequestPending(layout, false);
 
             renderConversation(layout);
+
+            renderMovieResults(layout, state.getAssistantState().resultMovies, context);
         }
     );
 
