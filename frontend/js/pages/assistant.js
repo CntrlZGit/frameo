@@ -818,6 +818,7 @@ async function sendMessage(layout, context) {
         state.addAssistantMessage({
             role: "assistant",
             content: answer,
+            resultMovies: movies,
         });
 
         layout.messages.appendChild(
@@ -1041,6 +1042,8 @@ export async function renderAssistantPage(context = {}) {
     state.setAssistantLoading(false);
 
     renderConversation(layout);
+
+    renderMovieResults(layout, state.getAssistantState().resultMovies, context);
 
     registerPageEvents(layout, context);
 
