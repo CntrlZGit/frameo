@@ -2,6 +2,7 @@
 import os
 import sys
 from pathlib import Path
+from hashlib import sha256
 
 ROOT = Path(__file__).resolve().parent
 FRONTEND = ROOT / "frontend"
@@ -24,7 +25,7 @@ for variable, filename in (
 ):
     os.environ.setdefault(variable, str(DATA / filename))
 
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from frameo.api.app import app
 
@@ -39,9 +40,29 @@ app.router.routes[:] = [
             and "GET" in (getattr(route, "methods", None) or ()))
 ]
 
+# Version the entire module graph, not just app.js: relative imports
+# inherit this prefix and cannot reuse a previous release's module cache.
+def frontend_revision():
+    digest = sha256()
+    for source in sorted((FRONTEND / "js").rglob("*.js")):
+        digest.update(source.relative_to(FRONTEND).as_posix().encode())
+        digest.update(b"\x00")
+        digest.update(source.read_bytes())
+        digest.update(b"\x00")
+    return digest.hexdigest()[:16]
+
+
+REVISION = frontend_revision()
+app.mount(f"/release/{REVISION}/js", StaticFiles(directory=FRONTEND / "js"),
+          name="versioned-frontend-js")
+
+
 @app.get("/", include_in_schema=False)
 def frontend_index():
-    return FileResponse(FRONTEND / "index.html", media_type="text/html")
+    html = (FRONTEND / "index.html").read_text(encoding="utf-8")
+    html = html.replace('src="./js/app.js"', f'src="/release/{REVISION}/js/app.js"')
+    return HTMLResponse(html, headers={"Cache-Control": "no-store",
+                                       "X-Frameo-Frontend-Revision": REVISION})
 
 # Never mount the repository root or data directory.
 for directory in ("assets", "css", "js"):
