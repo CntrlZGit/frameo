@@ -279,15 +279,17 @@ function extractResponseText(response) {
     );
 }
 
-async function extractResponseMovies(response, signal = null) {
-    const movieIds = [
+function extractResponseMovieIds(response) {
+    return [
         ...new Set(
             (response.recommended_movie_ids ?? []).filter(
                 id => Number.isSafeInteger(id) && id > 0
             )
         )
     ].slice(0, MAX_RESULT_MOVIES);
+}
 
+async function fetchResultMovies(movieIds, signal = null) {
     if (!movieIds.length) {
         return [];
     }
@@ -341,6 +343,30 @@ function renderMovieResults(layout, movies, context) {
     activateMovieCollections(
         layout.movieResults
     );
+}
+
+// Restore from catalog IDs, never from a second Gemini request.
+async function restoreMovieResults(layout, context) {
+    const { resultMovieIds, resultMovies, resultVersion } =
+        state.getAssistantState();
+    const expectedToken = state.getSessionToken();
+    renderMovieResults(layout, resultMovies, context);
+    const cachedIds = new Set(resultMovies.map(movie => movie.movie_id));
+    const missingIds = resultMovieIds.filter(id => !cachedIds.has(id));
+    if (!missingIds.length) return;
+
+    try {
+        const fetched = await fetchResultMovies(missingIds, context.signal ?? null);
+        if (!isPageCurrent(context, layout.page)
+            || state.getSessionToken() !== expectedToken) return;
+        if (state.setAssistantResultMovies(resultVersion, [...resultMovies, ...fetched])) {
+            renderMovieResults(layout, state.getAssistantState().resultMovies, context);
+        }
+    } catch (error) {
+        if (error?.name !== "AbortError") {
+            console.warn("[FRAMEO] Unable to restore assistant movie details.");
+        }
+    }
 }
 
 /* ============================================================
@@ -803,22 +829,10 @@ async function sendMessage(layout, context) {
         const answer =
             extractResponseText(response);
 
-        const movies = await extractResponseMovies(
-            response,
-            context.signal ?? null
-        );
-
-        if (
-            !isPageCurrent(context, layout.page)
-            || state.getSessionToken() !== expectedToken
-        ) {
-            return;
-        }
-
         state.addAssistantMessage({
             role: "assistant",
             content: answer,
-            resultMovies: movies,
+            resultMovieIds: extractResponseMovieIds(response),
         });
 
         layout.messages.appendChild(
@@ -828,13 +842,11 @@ async function sendMessage(layout, context) {
             })
         );
 
-        renderMovieResults(
-            layout,
-            movies,
-            context
-        );
-
+        // Display the answer immediately; catalog details load afterward.
+        replaceContent(layout.typing);
+        setBusy(layout.messages, false);
         scrollConversation(layout.messages);
+        await restoreMovieResults(layout, context);
 
     } catch (error) {
         if (
@@ -967,6 +979,7 @@ function registerPageEvents(layout, context) {
         }
     );
 
+    let previousToken = state.getSessionToken();
     const unsubscribe = state.subscribe(
         (snapshot, section) => {
             if (
@@ -975,6 +988,10 @@ function registerPageEvents(layout, context) {
             ) {
                 return;
             }
+
+            const currentToken = state.getSessionToken();
+            if (currentToken === previousToken) return;
+            previousToken = currentToken;
 
             layout.composer.preferenceControl.hidden =
                 !state.isAuthenticated();
@@ -998,7 +1015,7 @@ function registerPageEvents(layout, context) {
 
             renderConversation(layout);
 
-            renderMovieResults(layout, state.getAssistantState().resultMovies, context);
+            void restoreMovieResults(layout, context);
         }
     );
 
@@ -1045,9 +1062,9 @@ export async function renderAssistantPage(context = {}) {
 
     renderConversation(layout);
 
-    renderMovieResults(layout, state.getAssistantState().resultMovies, context);
-
     registerPageEvents(layout, context);
+
+    void restoreMovieResults(layout, context);
 
     setBusy(main, false);
 
