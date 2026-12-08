@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="510" viewBox="0 0 1200 510" role="img" aria-labelledby="title desc">
+<title id="title">FRAMEO</title><desc id="desc">Intelligent Movie Discovery Platform — Developed by CntrlZ</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#192237"/><stop offset="1" stop-color="#0c1019"/></linearGradient><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#77b6ff"/><stop offset="1" stop-color="#4488df"/></linearGradient><pattern id="film" width="99" height="18" patternUnits="userSpaceOnUse"><rect x="35" y="0" width="36" height="18" rx="3" fill="#d5e0f0" opacity=".15"/></pattern></defs>
+<rect width="1200" height="510" rx="28" fill="url(#bg)"/>
+<rect x="0" y="24" width="1200" height="18" fill="url(#film)"/>
+<rect x="0" y="468" width="1200" height="18" fill="url(#film)"/>
+<g stroke="url(#blue)" stroke-width="7" fill="none"><rect x="519" y="73" width="162" height="102" rx="16"/></g><path d="M582 99 L630 124 L582 149 Z" fill="url(#blue)"/>
+<g text-anchor="middle" font-family="Arial, Helvetica, sans-serif"><text x="600" y="298" font-size="112" font-weight="800" letter-spacing="21" fill="#fff">FRAMEO</text><text x="600" y="370" font-size="28" letter-spacing="3.5" fill="#cbd5e1">INTELLIGENT MOVIE DISCOVERY PLATFORM</text><text x="600" y="425" font-size="30" fill="#89a9d8">Developed by CntrlZ</text></g>
+</svg>
