@@ -495,12 +495,27 @@ function createPreferences(genres, context, token) {
         setPending(true);
 
         try {
-            await user.updatePreferences({
+            const preferences = {
                 favoriteGenres: [...preferred.values],
                 excludedGenres: [...excluded.values],
                 yearFrom: optionalNumber(yearFrom.control),
                 yearTo: optionalNumber(yearTo.control),
                 minRating: optionalNumber(minRating.control),
+            };
+
+            // Report local validation failures before making an API request.
+            try {
+                user.buildPreferences(preferences);
+            } catch (error) {
+                if (error instanceof TypeError) {
+                    showWarning(error.message);
+                    return;
+                }
+                throw error;
+            }
+
+            await user.updatePreferences({
+                ...preferences,
                 signal: context.signal ?? null,
             });
 
