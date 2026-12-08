@@ -61,6 +61,8 @@ function createInitialState() {
         assistant: {
             messages: [],
             resultMovies: [],
+            resultMovieIds: [],
+            resultVersion: null,
             isLoading: false,
         },
 
@@ -77,6 +79,7 @@ function createInitialState() {
 /* State storage */
 
 let state = createInitialState();
+let assistantResultSequence = 0;
 
 const listeners = new Set();
 
@@ -314,6 +317,8 @@ export function setSession(session) {
         assistant: {
             messages: [],
             resultMovies: [],
+            resultMovieIds: [],
+            resultVersion: null,
             isLoading: false,
         },
     };
@@ -357,6 +362,8 @@ export function clearSession() {
         assistant: {
             messages: [],
             resultMovies: [],
+            resultMovieIds: [],
+            resultVersion: null,
             isLoading: false,
         },
     };
@@ -777,10 +784,32 @@ export function addAssistantMessage(message) {
     ].slice(-50);
 
     const update = { messages };
-    if (message.role === "assistant" && Array.isArray(message.resultMovies)) {
-        update.resultMovies = clone(message.resultMovies.slice(0, 8));
+    if (message.role === "assistant") {
+        update.resultMovieIds = [...new Set(
+            (message.resultMovieIds ?? []).filter(
+                id => Number.isSafeInteger(id) && id > 0
+            )
+        )].slice(0, 8);
+        update.resultMovies = [];
+        update.resultVersion = ++assistantResultSequence;
     }
     updateSection("assistant", update);
+    return update.resultVersion ?? null;
+}
+
+export function setAssistantResultMovies(version, movies) {
+    if (version === null || state.assistant.resultVersion !== version) {
+        return false;
+    }
+    const byId = new Map(
+        movies.map(movie => [movie.movie_id, movie])
+    );
+    updateSection("assistant", {
+        resultMovies: state.assistant.resultMovieIds
+            .filter(id => byId.has(id))
+            .map(id => byId.get(id)),
+    });
+    return true;
 }
 
 export function setAssistantLoading(isLoading) {
@@ -795,6 +824,8 @@ export function clearAssistantHistory() {
     updateSection("assistant", {
         messages: [],
         resultMovies: [],
+        resultMovieIds: [],
+        resultVersion: null,
         isLoading: false,
     });
 }
