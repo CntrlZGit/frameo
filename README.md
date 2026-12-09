@@ -23,6 +23,9 @@
 <a href="https://frameo.enzonic.dev/?v=977b7889e812b9c7">
     <img src="https://img.shields.io/badge/EXPLORE_LIVE_DEMO-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live Demo"/>
 </a>
+<a href="docs/portfolio.md">
+    <img src="https://img.shields.io/badge/VISUAL_PORTFOLIO-334155?style=for-the-badge" alt="Visual Portfolio"/>
+</a>
 <a href="docs/deployment_enzonic.md">
     <img src="https://img.shields.io/badge/TECHNICAL_DOCUMENTATION-161B22?style=for-the-badge&logo=gitbook&logoColor=white" alt="Documentation"/>
 </a>
@@ -41,6 +44,7 @@
 
 - [Overview](#overview)
 - [Live Demo](#live-demo)
+- [Application Preview](#application-preview)
 - [Core Features](#core-features)
 - [System Architecture](#system-architecture)
 - [Technology Stack](#technology-stack)
@@ -104,6 +108,69 @@ Public HTTPS deployment · No installation required
 </div>
 
 > The demonstration is hosted on a free cloud instance. Availability and external integrations are subject to hosting and provider limits.
+
+---
+
+## Application Preview
+
+<div align="center">
+
+<br>
+
+<a href="docs/images/frameo-home-hero.webp"><img src="docs/images/frameo-home-hero.webp" width="100%" alt="FRAMEO home — featured cinematic movie discovery"/></a>
+
+<br>
+
+<strong>Home · Featured Discovery</strong>
+
+<br><br>
+
+<table width="100%">
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="docs/images/frameo-explore-filters.webp"><img src="docs/images/frameo-explore-filters.webp" width="100%" alt="Advanced search — Filter the catalog by genre, year, rating and minimum votes."/></a>
+<br><strong>Advanced search</strong><br>
+<sub>Filter the catalog by genre, year, rating and minimum votes.</sub><br><br>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="docs/images/frameo-movie-details.webp"><img src="docs/images/frameo-movie-details.webp" width="100%" alt="Movie details — Explore artwork, synopsis, genres, ratings and library actions."/></a>
+<br><strong>Movie details</strong><br>
+<sub>Explore artwork, synopsis, genres, ratings and library actions.</sub><br><br>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="docs/images/frameo-for-you-overview.webp"><img src="docs/images/frameo-for-you-overview.webp" width="100%" alt="Personalized discovery — Saved preferences, personal activity and recommendation context."/></a>
+<br><strong>Personalized discovery</strong><br>
+<sub>Saved preferences, personal activity and recommendation context.</sub><br><br>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="docs/images/frameo-ai-results.webp"><img src="docs/images/frameo-ai-results.webp" width="100%" alt="AI recommendations — Interactive catalog cards linked to conversational suggestions."/></a>
+<br><strong>AI recommendations</strong><br>
+<sub>Interactive catalog cards linked to conversational suggestions.</sub><br><br>
+</td>
+</tr>
+</table>
+
+<br>
+
+<a href="docs/images/frameo-favorites.webp"><img src="docs/images/frameo-favorites.webp" width="100%" alt="FRAMEO favorites — personal movie library"/></a>
+
+<br>
+
+<strong>Favorites · Personal Movie Library</strong>
+
+<br><br>
+
+<a href="docs/portfolio.md"><img src="https://img.shields.io/badge/VIEW_FULL_VISUAL_PORTFOLIO-2563EB?style=for-the-badge" alt="View complete visual portfolio with twelve production screenshots"/></a>
+
+<br><br>
+
+<sub>Real application screenshots. Select an image to view it at full size.</sub>
+
+<br>
+
+</div>
 
 ---
 
